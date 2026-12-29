@@ -5,9 +5,17 @@ namespace SimpleCMP\WpSimpleCmp\Api\Controllers;
 use SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider;
 use SimpleCMP\WpSimpleCmp\Service\BridgeNonceService;
 use SimpleCMP\WpSimpleCmp\Service\BridgeRateLimiter;
+use SimpleCMP\WpSimpleCmp\Service\CanonicalJsonEncoder;
 use SimpleCMP\WpSimpleCmp\Service\ConsentLogPayloadValidator;
+use SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ConsentLogRepository;
 
+/**
+ * Receives visitor consent decisions from the bundle's ConsentLogger.
+ * Same order and auth as the CMS-bridge webhook: secret, rate limit,
+ * validation, source-bound Bearer nonce. The visitor UUID is stored only
+ * as HMAC (VisitorUuidHasher), which the Art. 15 lookup reproduces.
+ */
 class ConsentLogController
 {
     public static function registerRoutes(): void
@@ -15,62 +23,60 @@ class ConsentLogController
         register_rest_route('simplecmp/v1', '/consent-log', [
             'methods' => 'POST',
             'callback' => [self::class, 'handle'],
-            'permission_callback' => [self::class, 'authenticate'],
+            // Authentication needs the source from the body, see handle().
+            'permission_callback' => '__return_true',
         ]);
-    }
-
-    public static function authenticate(\WP_REST_Request $request): bool
-    {
-        $secretProvider = new BridgeSecretProvider();
-        if (!$secretProvider->hasSecret()) {
-            return true;
-        }
-
-        $nonce = $request->get_header('X-SimpleCMP-Nonce');
-        if (empty($nonce)) {
-            return false;
-        }
-
-        $source = $request->get_header('X-SimpleCMP-Source') ?: 'simplecmp-default';
-        $nonceService = new BridgeNonceService();
-        return $nonceService->verify($nonce, $source);
     }
 
     public static function handle(\WP_REST_Request $request): \WP_REST_Response
     {
+        if (!(new BridgeSecretProvider())->hasSecret()) {
+            return self::error(503, 'Bridge secret not configured');
+        }
+
         $limiter = new BridgeRateLimiter();
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-
         if (!$limiter->isAllowed('consent_log', $ip, 50)) {
-            return new \WP_REST_Response(
-                ['error' => 'rate_limit_exceeded'],
-                429
-            );
+            return self::error(429, 'rate_limit_exceeded');
         }
 
-        $body = $request->get_json_params();
+        $result = (new ConsentLogPayloadValidator())->validate((string) $request->get_body());
+        if ($result['error'] !== null) {
+            return self::error($result['status'], $result['error']);
+        }
+        $payload = $result['payload'];
 
-        $validator = new ConsentLogPayloadValidator();
-        $errors = $validator->validate($body);
-
-        if (!empty($errors)) {
-            return new \WP_REST_Response(
-                ['error' => 'validation_failed', 'details' => $errors],
-                400
-            );
+        $token = (string) $request->get_header('authorization');
+        if (str_starts_with($token, 'Bearer ')) {
+            $token = substr($token, 7);
+        }
+        if ($token === '') {
+            return self::error(401, 'Missing bridge nonce');
+        }
+        if (!(new BridgeNonceService())->verify($token, (string) $payload['source'])) {
+            return self::error(401, 'Invalid bridge nonce');
         }
 
-        $decisionHash = hash('sha256', $body['decisions_json']);
-        $body['decision_hash'] = $decisionHash;
+        $decisionsJson = (new CanonicalJsonEncoder())->encode($payload['decisions']);
 
         global $wpdb;
-        $consentLogRepo = new ConsentLogRepository($wpdb);
-        $inserted = $consentLogRepo->upsert($body);
-
-        return new \WP_REST_Response([
-            'status' => 'ok',
-            'recorded' => $inserted,
+        $inserted = (new ConsentLogRepository($wpdb))->upsert([
+            // Single-site install: snapshots and Auskunft use 'default' too.
+            'site' => 'default',
+            'version_hash' => $payload['versionHash'],
+            'visitor_id_sha256' => (new VisitorUuidHasher())->hash($payload['visitorUuid']),
+            'decision_hash' => hash('sha256', $decisionsJson),
+            'decisions_json' => $decisionsJson,
+            'decision_type' => $payload['decisionType'],
+            'ua_family' => isset($payload['uaFamily']) && is_string($payload['uaFamily']) ? strtolower($payload['uaFamily']) : null,
+            'page_url_host' => isset($payload['pageHost']) && is_string($payload['pageHost']) ? strtolower($payload['pageHost']) : null,
         ]);
 
+        return new \WP_REST_Response(['ok' => true, 'recorded' => $inserted], 200);
+    }
+
+    private static function error(int $status, string $message): \WP_REST_Response
+    {
+        return new \WP_REST_Response(['error' => $message], $status);
     }
 }

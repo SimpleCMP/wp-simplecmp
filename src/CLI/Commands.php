@@ -3,7 +3,6 @@
 namespace SimpleCMP\WpSimpleCmp\CLI;
 
 use SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider;
-use SimpleCMP\WpSimpleCmp\Service\CanonicalJsonEncoder;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ConfigSnapshotRepository;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\AuditRetentionLogRepository;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ConsentLogRepository;
@@ -68,31 +67,11 @@ class Commands
         $site = $assocArgs['site'] ?? 'default';
 
         global $wpdb;
-        $serviceRepo = new \SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository($wpdb);
-        $themeRepo = new \SimpleCMP\WpSimpleCmp\Database\Repositories\ThemeRepository($wpdb);
-        $overrideRepo = new \SimpleCMP\WpSimpleCmp\Database\Repositories\TranslationOverrideRepository($wpdb);
-        $snapshotRepo = new ConfigSnapshotRepository($wpdb);
-        $encoder = new CanonicalJsonEncoder();
+        $before = (new ConfigSnapshotRepository($wpdb))->countBySite($site);
+        $versionHash = (new \SimpleCMP\WpSimpleCmp\Service\ConfigSnapshotService())
+            ->snapshotIfChanged($site, 'cli', get_current_user_id());
 
-        $config = [
-            'services' => array_map(function ($s) {
-                return [
-                    'service_id' => $s->service_id,
-                    'name' => $s->name,
-                    'vendor' => $s->vendor,
-                    'purposes' => json_decode($s->purposes ?? '[]', true),
-                    'origins' => json_decode($s->origins ?? '[]', true),
-                    'cookies' => json_decode($s->cookies ?? '[]', true),
-                ];
-            }, $serviceRepo->findAll()),
-        ];
-
-        $canonicalJson = $encoder->encode($config);
-        $versionHash = hash('sha256', $canonicalJson);
-
-        $result = $snapshotRepo->insert($site, $versionHash, $canonicalJson, 'cli', get_current_user_id());
-
-        if ($result === null) {
+        if ((new ConfigSnapshotRepository($wpdb))->countBySite($site) === $before) {
             \WP_CLI::log('Snapshot already exists (identical content). Hash: ' . $versionHash);
         } else {
             \WP_CLI::success('Snapshot created. Hash: ' . $versionHash);

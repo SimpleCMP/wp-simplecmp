@@ -10,6 +10,7 @@ use SimpleCMP\WpSimpleCmp\Database\Repositories\ManagedTrackerRepository;
 use SimpleCMP\WpSimpleCmp\Tracker\TrackerRegistry;
 use SimpleCMP\WpSimpleCmp\Service\BridgeNonceService;
 use SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider;
+use SimpleCMP\WpSimpleCmp\Service\ConfigSnapshotService;
 
 class Assets
 {
@@ -144,10 +145,23 @@ class Assets
             }
         }
 
-        // Consent log URL
+        // Consent log: every decision is POSTed with the hash of the banner
+        // configuration it was made on. Same source-bound token as the bridge.
         $consentLogUrl = $resolver->get('simplecmp_consent_log_url', '');
-        if ($consentLogUrl) {
-            $config['consentLogUrl'] = $consentLogUrl;
+        if ($consentLogUrl && (new BridgeSecretProvider())->hasSecret()) {
+            $source = self::bridgeSource((string) $config['storageName']);
+            $nonce = (new BridgeNonceService())->issue($source);
+            if (isset($nonce['token'])) {
+                $config['consentLog'] = [
+                    'url' => $consentLogUrl,
+                    'source' => $source,
+                    'auth' => [
+                        'token' => $nonce['token'],
+                        'refreshUrl' => add_query_arg('source', $source, rest_url('simplecmp/v1/bridge-nonce')),
+                    ],
+                    'configVersion' => (new ConfigSnapshotService())->snapshotIfChanged($site, 'fe-bootstrap'),
+                ];
+            }
         }
 
         // Services array
