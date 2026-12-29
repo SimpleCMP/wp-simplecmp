@@ -6,7 +6,7 @@ WordPress port of the [t3-simplecmp](https://github.com/SimpleCMP/t3-simplecmp) 
 
 ## Features
 
-- **Consent Banner** — SimpleCMP JS bundle v0.4.1 with Bootstrap 5, Tailwind, Bulma, Pico themes
+- **Consent Banner** — SimpleCMP JS bundle v0.5.0 with Bootstrap 5, Tailwind, Bulma, Pico adapters
 - **366 bundled service definitions** from `simplecmp/services-library`
 - **4-State Detection Triage** — Curated / Recognised / Unknown / Dismissed
 - **Universal Blocking** — Pre-consent HTML rewriting of third-party scripts, iframes, images, and stylesheets
