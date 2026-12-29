@@ -72,6 +72,10 @@ SimpleCMP itself does not call external servers. The consent banner, its transla
 * **Tracking tags you configure.** When you set up a tag under *Tracker Setup*, its loader is fetched from the vendor after the visitor consented: Google (googletagmanager.com; [privacy policy](https://policies.google.com/privacy)), Meta (connect.facebook.net; [privacy policy](https://www.facebook.com/privacy/policy/)), Microsoft (bat.bing.com; [privacy statement](https://privacy.microsoft.com/privacystatement)), or your own Matomo server.
 * **Optional library lookup.** Only if you set the option `simplecmp_library_upstream_url` (e.g. with `wp option update`), identifiers that the bundled library does not know — cookie names and resource URLs without query string — are sent to that server to classify them. No visitor data is sent.
 
+== Source code ==
+
+The consent banner (`assets/js/frontend/*.global.js`) is a minified build of the open-source SimpleCMP engine. Its TypeScript sources and build setup (pnpm, tsup) are at https://github.com/SimpleCMP/simplecmp — this release ships version 0.5.0, commit 9b5ba26. The plugin's own PHP code is developed at https://github.com/SimpleCMP/wp-simplecmp.
+
 == Changelog ==
 
 = 0.1.0 =
