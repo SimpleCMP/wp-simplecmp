@@ -3,7 +3,7 @@
 namespace SimpleCMP\WpSimpleCmp\Frontend;
 
 use SimpleCMP\WpSimpleCmp\Service\EffectiveSettingsResolver;
-use SimpleCMP\WpSimpleCmp\Service\ClassifierLookup;
+use SimpleCMP\WpSimpleCmp\Service\LibraryMatcher;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\AllowedStylesheetHostRepository;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
 
@@ -52,8 +52,6 @@ class Rewriter
         $stylesheetRepo = new AllowedStylesheetHostRepository($wpdb);
         $allowedStylesheetHosts = array_map(fn($row) => $row->host, $stylesheetRepo->findBySource('default'));
 
-        // Preload classifier for fast lookups
-        $classifier = new ClassifierLookup();
         $serviceRepo = new ServiceRepository($wpdb);
         $registryServices = $serviceRepo->findAll();
 
@@ -80,7 +78,7 @@ class Rewriter
             $host = parse_url($src, PHP_URL_HOST);
             if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
-            $resolution = self::resolveService($host, $classifier, $registryServices);
+            $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
             if (!$resolution) continue;
 
             $el->setAttribute('data-name', $resolution['name']);
@@ -97,7 +95,7 @@ class Rewriter
             $host = parse_url($src, PHP_URL_HOST);
             if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
-            $resolution = self::resolveService($host, $classifier, $registryServices);
+            $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
             if (!$resolution) continue;
 
             $el->setAttribute('data-name', $resolution['name']);
@@ -130,7 +128,7 @@ class Rewriter
                 if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
                 if (in_array($host, $allowedStylesheetHosts, true)) continue;
 
-                $resolution = self::resolveService($host, $classifier, $registryServices);
+                $resolution = self::resolveService($host, self::urlPath($href), $registryServices);
                 if (!$resolution) continue;
 
                 $el->setAttribute('data-name', $resolution['name']);
@@ -195,39 +193,46 @@ class Rewriter
     }
 
     /**
-     * Resolve a hostname to a service name for the data-name attribute.
+     * Service name for the data-name attribute of a blocked element.
+     *
+     * Registry before library. Within each, a path-scoped origin
+     * (`www.google.com/maps/`) beats a host-only one (`*.google.com`), so
+     * a Maps embed is attributed to Google Maps and not to Google.
      */
-    private static function resolveService(string $host, ClassifierLookup $classifier, array $registryServices): ?array
+    private static function resolveService(string $host, ?string $path, array $registryServices): ?array
     {
-        // First check if a registry service matches this host
+        $best = null;
+        $bestRank = LibraryMatcher::NONE;
         foreach ($registryServices as $service) {
-            $origins = json_decode($service->origins ?? '[]', true) ?: [];
-            foreach ($origins as $origin) {
-                if (self::originMatches($host, $origin)) {
-                    return [
-                        'service_id' => $service->service_id,
-                        'name' => $service->name,
-                        'source' => $host,
-                    ];
+            $rank = LibraryMatcher::rank($host, $path, json_decode($service->origins ?? '[]', true) ?: []);
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $best = ['service_id' => $service->service_id, 'name' => $service->name, 'source' => $host];
+                if ($rank === LibraryMatcher::PATH) {
+                    return $best;
                 }
             }
         }
+        if ($best !== null) {
+            return $best;
+        }
 
-        // Then try the library for a service name
         $library = new \SimpleCMP\WpSimpleCmp\Library\ServicesLibrary();
         foreach ($library->all() as $entry) {
             $serviceId = $entry['service_id'] ?? null;
             if (!$serviceId) continue;
             $matches = $entry['matches'] ?? [];
-            foreach (array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []) as $origin) {
-                if (self::originMatches($host, $origin)) {
-                    return [
-                        'service_id' => $serviceId,
-                        'name' => $entry['name'] ?? $serviceId,
-                        'source' => $host,
-                    ];
+            $rank = LibraryMatcher::rank($host, $path, array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []));
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $best = ['service_id' => $serviceId, 'name' => $entry['name'] ?? $serviceId, 'source' => $host];
+                if ($rank === LibraryMatcher::PATH) {
+                    return $best;
                 }
             }
+        }
+        if ($best !== null) {
+            return $best;
         }
 
         // No match — use hostname-derived identifier with auto- prefix
@@ -237,6 +242,12 @@ class Rewriter
             'name' => $name,
             'source' => $host,
         ];
+    }
+
+    private static function urlPath(string $url): ?string
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        return is_string($path) ? $path : null;
     }
 
     private static function isAllowed(string $host, array $allowlist): bool
@@ -249,28 +260,6 @@ class Rewriter
                 if (str_ends_with($host, substr($allowed, 2))) return true;
             }
         }
-        return false;
-    }
-
-    private static function originMatches(string $identifier, string $origin): bool
-    {
-        $identifier = preg_replace('/^www\./', '', $identifier);
-        $origin = preg_replace('/^www\./', '', $origin);
-
-        if ($identifier === $origin) return true;
-
-        if (str_starts_with($origin, '*.')) {
-            $domain = substr($origin, 2);
-            if (str_ends_with($identifier, $domain)) return true;
-        }
-
-        if (str_ends_with($identifier, '.' . $origin)) return true;
-
-        if (str_ends_with($identifier, $origin) && strlen($identifier) > strlen($origin)) {
-            $prefix = substr($identifier, 0, -strlen($origin));
-            if (str_ends_with($prefix, '.')) return true;
-        }
-
         return false;
     }
 }

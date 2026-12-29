@@ -67,92 +67,32 @@ class ClassifierLookup
         return 'unknown';
     }
 
+    /**
+     * Identifier is a cookie name or an origin: a host, a URL, or host/path.
+     */
     private function matchesService(string $identifier, object $service): bool
     {
-        $origins = json_decode($service->origins ?? '[]', true) ?: [];
-        $cookies = json_decode($service->cookies ?? '[]', true) ?: [];
-
-        foreach ($origins as $origin) {
-            if ($this->originMatches($identifier, $origin)) {
-                return true;
-            }
-        }
-
-        foreach ($cookies as $cookie) {
-            if (is_string($cookie) && $cookie === $identifier) {
-                return true;
-            }
-            if (is_array($cookie) && isset($cookie['name']) && $cookie['name'] === $identifier) {
-                return true;
-            }
-        }
-
-        return false;
+        [$host, $path] = $this->hostAndPath($identifier);
+        return LibraryMatcher::originMatches($host, $path, json_decode($service->origins ?? '[]', true) ?: [])
+            || LibraryMatcher::cookieMatches($identifier, json_decode($service->cookies ?? '[]', true) ?: []);
     }
 
     private function matchesLibraryEntry(string $identifier, array $entry): bool
     {
         $matches = $entry['matches'] ?? [];
-
-        // Check origins
-        foreach ($matches['origins'] ?? [] as $origin) {
-            if ($this->originMatches($identifier, $origin)) {
-                return true;
-            }
-        }
-
-        foreach ($matches['aliasOrigins'] ?? [] as $origin) {
-            if ($this->originMatches($identifier, $origin)) {
-                return true;
-            }
-        }
-
-        // Check cookies
-        foreach ($matches['cookies'] ?? [] as $cookie) {
-            if (is_string($cookie) && $cookie === $identifier) {
-                return true;
-            }
-            if (is_array($cookie) && isset($cookie['name']) && $cookie['name'] === $identifier) {
-                return true;
-            }
-        }
-
-        return false;
+        [$host, $path] = $this->hostAndPath($identifier);
+        return LibraryMatcher::originMatches($host, $path, array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []))
+            || LibraryMatcher::cookieMatches($identifier, $matches['cookies'] ?? []);
     }
 
-    private function originMatches(string $identifier, string $origin): bool
+    /** @return array{0: string, 1: ?string} */
+    private function hostAndPath(string $identifier): array
     {
-        // Normalise: strip leading "www." from both sides
-        $identifier = preg_replace('/^www\./', '', $identifier);
-        $origin = preg_replace('/^www\./', '', $origin);
-
-        if ($identifier === $origin) {
-            return true;
+        if (str_contains($identifier, '://')) {
+            return LibraryMatcher::hostAndPath($identifier);
         }
-
-        // Wildcard match: *.example.com
-        if (str_starts_with($origin, '*.')) {
-            $domain = substr($origin, 2);
-            if (str_ends_with($identifier, $domain)) {
-                return true;
-            }
-        }
-
-        // Domain is suffix of identifier
-        if (str_ends_with($identifier, '.' . $origin)) {
-            return true;
-        }
-
-        // Origin is suffix of identifier (e.g. example.com matches www.example.com)
-        if (str_ends_with($identifier, $origin) && strlen($identifier) > strlen($origin)) {
-            // Only match if the character before is a dot (proper subdomain)
-            $prefix = substr($identifier, 0, -strlen($origin));
-            if (str_ends_with($prefix, '.')) {
-                return true;
-            }
-        }
-
-        return false;
+        [$host, $path] = LibraryMatcher::split($identifier);
+        return [strtolower($host), $path];
     }
 
     private function lookupUpstream(string $identifier, string $upstreamUrl): ?string

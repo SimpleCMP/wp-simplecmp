@@ -188,33 +188,36 @@ class DetectionsPage
         $serviceCurator = new \SimpleCMP\WpSimpleCmp\Service\ServiceCurator();
         $library = new \SimpleCMP\WpSimpleCmp\Library\ServicesLibrary();
 
-        // Cookies match by name, resources by host (bridge v2 sends the
-        // full URL as identifier and the host as origin).
+        // Cookies match by name (plain, /regex/ or {name, requireOrigin}),
+        // resources by host and path: a path-scoped origin beats a host
+        // match, so a Maps embed adopts Google Maps rather than Google.
         $isCookie = $detection->kind === 'cookie';
-        $needle = $isCookie
-            ? (string) $detection->identifier
-            : (string) ($detection->origin ?: (wp_parse_url($detection->identifier, PHP_URL_HOST) ?: $detection->identifier));
-        $needle = preg_replace('/^www\./', '', $needle);
+        [$host, $path] = $isCookie
+            ? ['', null]
+            : \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::hostAndPath((string) $detection->identifier, $detection->origin ?: null);
 
+        $bestId = null;
+        $bestRank = \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::NONE;
         foreach ($library->all() as $entry) {
             $matches = $entry['matches'] ?? [];
             if ($isCookie) {
-                foreach ($matches['cookies'] ?? [] as $cookie) {
-                    $name = is_array($cookie) ? ($cookie['name'] ?? '') : (string) $cookie;
-                    if ($name === $needle) {
-                        $serviceCurator->adoptFromLibrary($entry['service_id'] ?? '');
-                        return;
-                    }
+                if (\SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::cookieMatches((string) $detection->identifier, $matches['cookies'] ?? [])) {
+                    $bestId = $entry['service_id'] ?? null;
+                    break;
                 }
                 continue;
             }
-            foreach (array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []) as $origin) {
-                $origin = preg_replace('/^(\*\.|www\.)/', '', (string) $origin);
-                if ($origin !== '' && ($needle === $origin || str_ends_with($needle, '.' . $origin))) {
-                    $serviceCurator->adoptFromLibrary($entry['service_id'] ?? '');
-                    return;
+            $rank = \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::rank($host, $path, array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []));
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $bestId = $entry['service_id'] ?? null;
+                if ($rank === \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::PATH) {
+                    break;
                 }
             }
+        }
+        if ($bestId) {
+            $serviceCurator->adoptFromLibrary($bestId);
         }
     }
 }
