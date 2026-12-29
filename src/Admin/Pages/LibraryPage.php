@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Library\ServicesLibrary;
 use SimpleCMP\WpSimpleCmp\Service\ServiceCurator;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
@@ -15,16 +16,16 @@ class LibraryPage
         $curator = new ServiceCurator();
         $repo = new ServiceRepository($wpdb);
 
-        $action = $_GET['action'] ?? '';
-        if ($action && wp_verify_nonce($_GET['_wpnonce'] ?? '', 'simplecmp_library_action')) {
-            $serviceId = sanitize_text_field($_GET['service_id'] ?? '');
+        $action = Request::get('action', '');
+        if ($action && wp_verify_nonce(Request::get('_wpnonce'), 'simplecmp_library_action')) {
+            $serviceId = Request::get('service_id', '');
             if ($action === 'adopt' && $serviceId) {
                 $curator->adoptFromLibrary($serviceId);
                 echo '<div class="notice notice-success"><p>' . sprintf(/* translators: %s: service ID */ esc_html__('Service "%s" adopted.', 'wp-simplecmp'), esc_html($serviceId)) . '</p></div>';
             }
         }
 
-        $page = max(1, (int) ($_GET['paged'] ?? 1));
+        $page = max(1, Request::int('paged', 1));
         $perPage = 50;
         $offset = ($page - 1) * $perPage;
 
@@ -36,7 +37,7 @@ class LibraryPage
         }
 
         // Filter the whole library first, then paginate the result.
-        $search = sanitize_text_field(wp_unslash($_GET['search'] ?? ''));
+        $search = sanitize_text_field(wp_unslash(Request::get('search', '')));
         if ($search !== '') {
             $needle = strtolower($search);
             $allServices = array_values(array_filter($allServices, static function ($s) use ($needle) {
@@ -118,7 +119,7 @@ class LibraryPage
             echo '<span class="displaying-num">' . esc_html(sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'wp-simplecmp'), number_format_i18n($total))) . '</span>';
             for ($i = 1; $i <= $totalPages; $i++) {
                 $cls = $i === $page ? 'current' : '';
-                echo '<a class="page-numbers ' . $cls . '" href="' . esc_url(admin_url("admin.php?page=simplecmp-library&paged={$i}&search=" . urlencode($search))) . '">' . $i . '</a>';
+                echo '<a class="page-numbers ' . esc_attr($cls) . '" href="' . esc_url(admin_url("admin.php?page=simplecmp-library&paged={$i}&search=" . urlencode($search))) . '">' . (int) $i . '</a>';
             }
             echo '</div></div>';
         }

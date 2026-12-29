@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
 use SimpleCMP\WpSimpleCmp\Service\RegistryListPresenter;
 use SimpleCMP\WpSimpleCmp\Service\ServiceCurator;
@@ -15,19 +16,19 @@ class ServicesPage
         $presenter = new RegistryListPresenter();
 
         $curator = new ServiceCurator();
-        $action = sanitize_key($_GET['action'] ?? '');
+        $action = sanitize_key(Request::get('action', ''));
 
         if ($action === 'new' || $action === 'edit') {
             echo '<div class="wrap"><h1>' . esc_html__('Services', 'wp-simplecmp') . '</h1>';
-            $shown = ServiceEditPage::render($repo, $action === 'edit' ? (int) ($_GET['id'] ?? 0) : null);
+            $shown = ServiceEditPage::render($repo, $action === 'edit' ? Request::int('id', 0) : null);
             echo '</div>';
             if ($shown) {
                 return;
             }
         }
 
-        if ($action && wp_verify_nonce($_GET['_wpnonce'] ?? '', 'simplecmp_service_action')) {
-            $id = (int) ($_GET['id'] ?? 0);
+        if ($action && wp_verify_nonce(Request::get('_wpnonce'), 'simplecmp_service_action')) {
+            $id = Request::int('id', 0);
             if ($action === 'delete' && $id) {
                 $repo->delete($id);
                 echo '<div class="notice notice-success"><p>' . esc_html__('Service deleted.', 'wp-simplecmp') . '</p></div>';

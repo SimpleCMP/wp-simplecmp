@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Service\EffectiveSettingsResolver;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ActiveSettingsRepository;
 
@@ -32,7 +33,7 @@ class SettingsPage
         $site = 'default';
         $saved = false;
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_settings_save')) {
+        if (Request::isPost() && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_settings_save')) {
             $active = [];
 
             // Every field of the form is stored, including unchecked boxes
@@ -40,12 +41,12 @@ class SettingsPage
             // the wp_option, so a setting could never be switched off here.
             foreach (self::FORM_FIELDS as $shortKey => $type) {
                 $key = 'simplecmp_' . $shortKey;
-                $value = $_POST[$shortKey] ?? null;
+                $value = Request::raw($shortKey);
                 if ($type === 'checkbox') {
                     $active[$key] = $value === '1' ? '1' : '0';
                     continue;
                 }
-                $value = wp_unslash((string) ($value ?? ''));
+                $value = is_scalar($value) ? (string) $value : '';
                 if ($key === 'simplecmp_cookie_expires_after_days') {
                     $active[$key] = (string) max(1, min(395, (int) ($value !== '' ? $value : 120)));
                     continue;
@@ -62,8 +63,8 @@ class SettingsPage
             $saved = true;
         }
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_uninstall_save')) {
-            update_option('simplecmp_delete_data_on_uninstall', ($_POST['delete_data_on_uninstall'] ?? '') === '1' ? '1' : '0', false);
+        if (Request::isPost() && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_uninstall_save')) {
+            update_option('simplecmp_delete_data_on_uninstall', Request::post('delete_data_on_uninstall') === '1' ? '1' : '0', false);
             $saved = true;
         }
 
@@ -125,7 +126,7 @@ class SettingsPage
         }
         echo '<p><a href="' . esc_url(wp_nonce_url(admin_url('admin.php?page=simplecmp-settings&action=generate_secret'), 'simplecmp_generate_secret')) . '" class="button">' . esc_html__('Generate Bridge Secret', 'wp-simplecmp') . '</a></p>';
 
-        if (isset($_GET['action']) && $_GET['action'] === 'generate_secret' && wp_verify_nonce($_GET['_wpnonce'] ?? '', 'simplecmp_generate_secret')) {
+        if (Request::get('action') === 'generate_secret' && wp_verify_nonce(Request::get('_wpnonce'), 'simplecmp_generate_secret')) {
             $provider = new \SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider();
             $newSecret = $provider->generate();
             echo '<div class="notice notice-success"><p>' . esc_html__('Bridge secret generated successfully.', 'wp-simplecmp') . '</p></div>';

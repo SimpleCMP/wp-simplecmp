@@ -11,28 +11,30 @@ class DetectionRepository extends AbstractRepository
 
     public function findById(int $id): ?object
     {
-        return $this->wpdb->get_row(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE id = %d", $id),
+        $wpdb = $this->wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM %i WHERE id = %d", $this->table, $id),
             OBJECT
         ) ?: null;
     }
 
     public function upsert(array $data): void
     {
+        $wpdb = $this->wpdb;
         $source = $data['source'] ?? '';
         $kind = $data['kind'] ?? '';
         $identifier = $data['identifier'] ?? '';
 
-        $existing = $this->wpdb->get_row(
-            $this->wpdb->prepare(
-                "SELECT id, occurrences FROM $this->table WHERE source = %s AND kind = %s AND identifier = %s",
-                $source, $kind, $identifier
+        $existing = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT id, occurrences FROM %i WHERE source = %s AND kind = %s AND identifier = %s",
+                $this->table, $source, $kind, $identifier
             ),
             OBJECT
         );
 
         if ($existing) {
-            $this->wpdb->update(
+            $wpdb->update(
                 $this->table,
                 [
                     'occurrences' => $existing->occurrences + 1,
@@ -56,7 +58,7 @@ class DetectionRepository extends AbstractRepository
                 'dismissed_at' => 0,
             ], $data);
 
-            $this->wpdb->insert($this->table, $insert);
+            $wpdb->insert($this->table, $insert);
         }
     }
 
@@ -65,6 +67,7 @@ class DetectionRepository extends AbstractRepository
      */
     public function findAll(array $args = []): array
     {
+        $wpdb = $this->wpdb;
         $where = ['1=1'];
         $params = [];
 
@@ -96,12 +99,14 @@ class DetectionRepository extends AbstractRepository
         $limit = (int) ($args['limit'] ?? 50);
         $offset = (int) ($args['offset'] ?? 0);
 
-        $sql = "SELECT * FROM $this->table WHERE $whereClause ORDER BY $orderBy $order LIMIT %d OFFSET %d";
-        $params[] = $limit;
-        $params[] = $offset;
-
-        $results = $this->wpdb->get_results(
-            $this->wpdb->prepare($sql, $params),
+        // $whereClause holds only the fixed fragments above, $order is ASC or
+        // DESC; table and sort column go in as identifiers.
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                "SELECT * FROM %i WHERE $whereClause ORDER BY %i $order LIMIT %d OFFSET %d",
+                array_merge([$this->table], $params, [$orderBy, $limit, $offset])
+            ),
             OBJECT
         );
 
@@ -110,6 +115,7 @@ class DetectionRepository extends AbstractRepository
 
     public function countAll(array $args = []): int
     {
+        $wpdb = $this->wpdb;
         $where = ['1=1'];
         $params = [];
 
@@ -124,69 +130,71 @@ class DetectionRepository extends AbstractRepository
 
         $whereClause = implode(' AND ', $where);
 
-        $query = "SELECT COUNT(*) FROM $this->table WHERE $whereClause";
-        if (!empty($params)) {
-            $query = $this->wpdb->prepare($query, $params);
-        }
-
-        return (int) $this->wpdb->get_var($query);
+        return (int) $wpdb->get_var($wpdb->prepare(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed fragments only
+            "SELECT COUNT(*) FROM %i WHERE $whereClause",
+            array_merge([$this->table], $params)
+        ));
     }
 
     public function dismiss(int $id): void
     {
-        $this->wpdb->update($this->table, ['dismissed_at' => time()], ['id' => $id]);
+        $wpdb = $this->wpdb;
+        $wpdb->update($this->table, ['dismissed_at' => time()], ['id' => $id]);
     }
 
     public function undismiss(int $id): void
     {
-        $this->wpdb->update($this->table, ['dismissed_at' => 0], ['id' => $id]);
+        $wpdb = $this->wpdb;
+        $wpdb->update($this->table, ['dismissed_at' => 0], ['id' => $id]);
     }
 
     public function purge(int $id): void
     {
-        $this->wpdb->delete($this->table, ['id' => $id]);
+        $wpdb = $this->wpdb;
+        $wpdb->delete($this->table, ['id' => $id]);
     }
 
     public function bulkDismiss(array $ids): void
     {
+        $wpdb = $this->wpdb;
         if (empty($ids)) return;
         $placeholders = implode(',', array_fill(0, count($ids), '%d'));
-        $this->wpdb->query(
-            $this->wpdb->prepare(
-                "UPDATE $this->table SET dismissed_at = %d WHERE id IN ($placeholders)",
-                array_merge([time()], $ids)
-            )
+        $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i SET dismissed_at = %d WHERE id IN ($placeholders)", array_merge([$this->table], array_merge([time()], $ids)))
         );
     }
 
     public function bulkPurge(array $ids): void
     {
+        $wpdb = $this->wpdb;
         if (empty($ids)) return;
         $placeholders = implode(',', array_fill(0, count($ids), '%d'));
-        $this->wpdb->query(
-            $this->wpdb->prepare(
-                "DELETE FROM $this->table WHERE id IN ($placeholders)",
-                $ids
-            )
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM %i WHERE id IN ($placeholders)", array_merge([$this->table], $ids))
         );
     }
 
     public function dismissAll(): void
     {
-        $this->wpdb->query(
-            $this->wpdb->prepare(
-                "UPDATE $this->table SET dismissed_at = %d WHERE dismissed_at = 0",
-                time()
+        $wpdb = $this->wpdb;
+        $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i SET dismissed_at = %d WHERE dismissed_at = 0",
+                $this->table, time()
             )
         );
     }
 
     public function findByTriple(string $source, string $kind, string $identifier): ?object
     {
-        return $this->wpdb->get_row(
-            $this->wpdb->prepare(
-                "SELECT * FROM $this->table WHERE source = %s AND kind = %s AND identifier = %s",
-                $source, $kind, $identifier
+        $wpdb = $this->wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT * FROM %i WHERE source = %s AND kind = %s AND identifier = %s",
+                $this->table, $source, $kind, $identifier
             ),
             OBJECT
         ) ?: null;

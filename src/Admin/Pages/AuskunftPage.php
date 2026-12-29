@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Service\VisitorAuskunftService;
 
 class AuskunftPage
@@ -11,9 +12,9 @@ class AuskunftPage
         $results = null;
         $error = null;
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_auskunft')) {
-            $rawUuid = sanitize_text_field($_POST['visitor_uuid'] ?? '');
-            $site = sanitize_text_field($_POST['site'] ?? 'default');
+        if (Request::isPost() && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_auskunft')) {
+            $rawUuid = Request::post('visitor_uuid', '');
+            $site = Request::post('site', 'default');
 
             if (empty($rawUuid)) {
                 $error = __('Visitor UUID is required.', 'wp-simplecmp');

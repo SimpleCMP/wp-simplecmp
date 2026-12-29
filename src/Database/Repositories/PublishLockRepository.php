@@ -11,13 +11,14 @@ class PublishLockRepository extends AbstractRepository
 
     public function acquire(string $scope, int $userId): bool
     {
+        $wpdb = $this->wpdb;
         $existing = $this->getLock($scope);
         $now = time();
 
         if ($existing) {
             // Lock expired (> 30 min inactivity)? Take over.
             if ($existing->last_activity_at < ($now - 1800)) {
-                $this->wpdb->update($this->table, [
+                $wpdb->update($this->table, [
                     'owner_be_user' => $userId,
                     'acquired_at' => $now,
                     'last_activity_at' => $now,
@@ -32,7 +33,7 @@ class PublishLockRepository extends AbstractRepository
             return false;
         }
 
-        $this->wpdb->insert($this->table, [
+        $wpdb->insert($this->table, [
             'scope' => $scope,
             'owner_be_user' => $userId,
             'acquired_at' => $now,
@@ -44,18 +45,21 @@ class PublishLockRepository extends AbstractRepository
 
     public function release(string $scope): void
     {
-        $this->wpdb->delete($this->table, ['scope' => $scope]);
+        $wpdb = $this->wpdb;
+        $wpdb->delete($this->table, ['scope' => $scope]);
     }
 
     public function touch(string $scope): void
     {
-        $this->wpdb->update($this->table, ['last_activity_at' => time()], ['scope' => $scope]);
+        $wpdb = $this->wpdb;
+        $wpdb->update($this->table, ['last_activity_at' => time()], ['scope' => $scope]);
     }
 
     public function getLock(string $scope): ?object
     {
-        return $this->wpdb->get_row(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE scope = %s", $scope),
+        $wpdb = $this->wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM %i WHERE scope = %s", $this->table, $scope),
             OBJECT
         ) ?: null;
     }

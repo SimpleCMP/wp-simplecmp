@@ -14,10 +14,11 @@ class ManagedTrackerRepository extends AbstractRepository
      */
     public function findBySite(string $site): array
     {
-        return $this->wpdb->get_results(
-            $this->wpdb->prepare(
-                "SELECT * FROM $this->table WHERE site = %s AND deleted = 0",
-                $site
+        $wpdb = $this->wpdb;
+        return $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM %i WHERE site = %s AND deleted = 0",
+                $this->table, $site
             ),
             OBJECT
         ) ?: [];
@@ -25,20 +26,23 @@ class ManagedTrackerRepository extends AbstractRepository
 
     public function insert(array $data): int
     {
+        $wpdb = $this->wpdb;
         $data['created_at'] = current_time('mysql');
         $data['updated_at'] = current_time('mysql');
-        $this->wpdb->insert($this->table, $data);
-        return $this->wpdb->insert_id;
+        $wpdb->insert($this->table, $data);
+        return $wpdb->insert_id;
     }
 
     public function update(int $id, array $data): bool
     {
+        $wpdb = $this->wpdb;
         $data['updated_at'] = current_time('mysql');
-        return (bool) $this->wpdb->update($this->table, $data, ['id' => $id]);
+        return (bool) $wpdb->update($this->table, $data, ['id' => $id]);
     }
 
     public function softDelete(int $id): bool
     {
-        return (bool) $this->wpdb->update($this->table, ['deleted' => 1], ['id' => $id]);
+        $wpdb = $this->wpdb;
+        return (bool) $wpdb->update($this->table, ['deleted' => 1], ['id' => $id]);
     }
 }

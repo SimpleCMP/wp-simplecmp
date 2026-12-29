@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ManagedTrackerRepository;
 use SimpleCMP\WpSimpleCmp\Tracker\TrackerRegistry;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
@@ -16,10 +17,10 @@ class TrackerSetupPage
         $registry = new TrackerRegistry();
 
         $site = 'default';
-        $action = $_GET['action'] ?? 'list';
+        $action = Request::get('action', 'list');
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_tracker_save')) {
-            [$trackerType, $serviceId, $config, $errors] = self::validate(wp_unslash($_POST), $registry);
+        if (Request::isPost() && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_tracker_save')) {
+            [$trackerType, $serviceId, $config, $errors] = self::validate(Request::form(), $registry);
             if ($errors === []) {
                 $serviceNote = self::ensureService($serviceId, $registry->get($trackerType), $config);
                 $repo->insert([
@@ -38,8 +39,8 @@ class TrackerSetupPage
             }
         }
 
-        if ($action === 'delete' && wp_verify_nonce($_GET['_wpnonce'] ?? '', 'simplecmp_tracker_delete')) {
-            $id = (int) ($_GET['id'] ?? 0);
+        if ($action === 'delete' && wp_verify_nonce(Request::get('_wpnonce'), 'simplecmp_tracker_delete')) {
+            $id = Request::int('id', 0);
             $repo->softDelete($id);
             echo '<div class="notice notice-success"><p>' . esc_html__('Tracker deleted.', 'wp-simplecmp') . '</p></div>';
         }

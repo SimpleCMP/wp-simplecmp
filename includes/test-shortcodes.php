@@ -1,4 +1,8 @@
 <?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 /**
  * Test shortcodes for SimpleCMP — real embeds that won't be stripped by WP filters.
  */

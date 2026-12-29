@@ -61,9 +61,12 @@ final class Upgrader
     private static function addColumn(\wpdb $wpdb, string $table, string $column, string $definition): void
     {
         $table = $wpdb->prefix . $table;
-        $exists = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM `$table` LIKE %s", $column));
+        $exists = $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, $column));
         if ($exists === null) {
-            $wpdb->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+            // $definition is a fixed column definition from MIGRATIONS; a
+            // column type cannot be bound as a placeholder.
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+            $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN %i $definition", $table, $column));
         }
     }
 }

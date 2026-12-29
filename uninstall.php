@@ -48,8 +48,8 @@ function simplecmp_uninstall_site(): void
 }
 
 if (is_multisite()) {
-    foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $siteId) {
-        switch_to_blog((int) $siteId);
+    foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $simplecmp_site_id) {
+        switch_to_blog((int) $simplecmp_site_id);
         simplecmp_uninstall_site();
         restore_current_blog();
     }

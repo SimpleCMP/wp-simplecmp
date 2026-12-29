@@ -279,16 +279,12 @@ class Commands
         ], $decisions));
 
         if ($format === 'csv') {
-            $fh = fopen('php://temp', 'w+');
-            fputcsv($fh, ['created_at', 'version_hash', 'decision_type', 'service', 'granted', 'ua_family', 'page_host'], ',', '"', '');
+            $output = self::csvLine(['created_at', 'version_hash', 'decision_type', 'service', 'granted', 'ua_family', 'page_host']);
             foreach ($export['decisions'] as $d) {
                 foreach ((array) $d['decisions'] as $service => $granted) {
-                    fputcsv($fh, [$d['created_at'], $d['version_hash'], $d['decision_type'], $service, $granted ? '1' : '0', $d['ua_family'], $d['page_host']], ',', '"', '');
+                    $output .= self::csvLine([$d['created_at'], $d['version_hash'], $d['decision_type'], $service, $granted ? '1' : '0', $d['ua_family'], $d['page_host']]);
                 }
             }
-            rewind($fh);
-            $output = (string) stream_get_contents($fh);
-            fclose($fh);
         }
 
         $output ??= json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -299,5 +295,17 @@ class Commands
         } else {
             \WP_CLI::log($output);
         }
+    }
+
+    /** One RFC 4180 line; cells starting with = + - @ are prefixed against spreadsheet formula injection. */
+    private static function csvLine(array $cells): string
+    {
+        return implode(',', array_map(static function ($cell): string {
+            $cell = (string) $cell;
+            if ($cell !== '' && strpbrk($cell[0], '=+-@') !== false) {
+                $cell = "'" . $cell;
+            }
+            return preg_match('/[",\r\n]/', $cell) ? '"' . str_replace('"', '""', $cell) . '"' : $cell;
+        }, $cells)) . "\n";
     }
 }

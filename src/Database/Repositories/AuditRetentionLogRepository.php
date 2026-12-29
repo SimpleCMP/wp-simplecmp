@@ -11,9 +11,10 @@ class AuditRetentionLogRepository extends AbstractRepository
 
     public function log(array $data): int
     {
+        $wpdb = $this->wpdb;
         $data['created_at'] = current_time('mysql');
-        $this->wpdb->insert($this->table, $data);
-        return $this->wpdb->insert_id;
+        $wpdb->insert($this->table, $data);
+        return $wpdb->insert_id;
     }
 
     /**
@@ -21,8 +22,9 @@ class AuditRetentionLogRepository extends AbstractRepository
      */
     public function findAll(int $limit = 100): array
     {
-        return $this->wpdb->get_results(
-            "SELECT * FROM $this->table ORDER BY created_at DESC LIMIT " . (int) $limit,
+        $wpdb = $this->wpdb;
+        return $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM %i ORDER BY created_at DESC LIMIT " . (int) $limit, $this->table),
             OBJECT
         ) ?: [];
     }

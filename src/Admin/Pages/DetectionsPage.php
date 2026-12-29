@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\DetectionRepository;
 use SimpleCMP\WpSimpleCmp\Service\DetectionListPresenter;
 
@@ -13,25 +14,25 @@ class DetectionsPage
         $repo = new DetectionRepository($wpdb);
         $presenter = new DetectionListPresenter();
 
-        $action = sanitize_key($_GET['action'] ?? 'list');
+        $action = sanitize_key(Request::get('action', 'list'));
         if ($action === 'discover') {
             DiscoverPage::render();
             return;
         }
         // The bulk form posts its choice as `bulk_action`.
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['bulk_action'])) {
-            $action = sanitize_key($_POST['bulk_action']);
+        if (Request::isPost() && Request::post('bulk_action') !== '') {
+            $action = sanitize_key(Request::post('bulk_action'));
         }
-        $nonce = $_POST['_wpnonce'] ?? $_GET['_wpnonce'] ?? '';
+        $nonce = Request::post('_wpnonce', Request::get('_wpnonce'));
 
         if ($action && $nonce && wp_verify_nonce($nonce, 'simplecmp_action')) {
             self::handleAction($action, $repo);
         }
 
-        $filter = $_GET['filter'] ?? 'pending';
+        $filter = Request::get('filter', 'pending');
         $dismissed = $filter === 'dismissed';
 
-        $page = max(1, (int) ($_GET['paged'] ?? 1));
+        $page = max(1, Request::int('paged', 1));
         $perPage = 50;
         $offset = ($page - 1) * $perPage;
 
@@ -58,7 +59,7 @@ class DetectionsPage
         foreach ($filters as $key => $label) {
             $current = $filter === $key ? ' current' : '';
             $count = $repo->countAll(['dismissed' => $key === 'dismissed']);
-            echo '<li><a href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$key}")) . '" class="' . $current . '">' . esc_html($label) . ' <span class="count">(' . (int) $count . ')</span></a> |</li>';
+            echo '<li><a href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$key}")) . '" class="' . esc_attr($current) . '">' . esc_html($label) . ' <span class="count">(' . (int) $count . ')</span></a> |</li>';
         }
         echo '</ul>';
 
@@ -83,10 +84,10 @@ class DetectionsPage
         // Pagination
         if ($totalPages > 1) {
             echo '<div class="tablenav-pages">';
-            echo '<span class="displaying-num">' . sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'wp-simplecmp'), number_format_i18n($total)) . '</span>';
+            echo '<span class="displaying-num">' . esc_html(sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'wp-simplecmp'), number_format_i18n($total))) . '</span>';
             for ($i = 1; $i <= $totalPages; $i++) {
                 $cls = $i === $page ? 'current' : '';
-                echo '<a class="page-numbers ' . $cls . '" href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$filter}&paged={$i}")) . '">' . $i . '</a>';
+                echo '<a class="page-numbers ' . esc_attr($cls) . '" href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$filter}&paged={$i}")) . '">' . (int) $i . '</a>';
             }
             echo '</div>';
         }
@@ -154,7 +155,7 @@ class DetectionsPage
 
     private static function handleAction(string $action, DetectionRepository $repo): void
     {
-        $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+        $id = Request::int('id');
 
         switch ($action) {
             case 'dismiss':
@@ -167,15 +168,15 @@ class DetectionsPage
                 $repo->purge($id);
                 break;
             case 'bulk_dismiss':
-                $ids = array_map('intval', $_POST['ids'] ?? []);
+                $ids = Request::postIds('ids');
                 $repo->bulkDismiss($ids);
                 break;
             case 'bulk_undismiss':
-                $ids = array_map('intval', $_POST['ids'] ?? []);
+                $ids = Request::postIds('ids');
                 foreach ($ids as $id) $repo->undismiss($id);
                 break;
             case 'bulk_purge':
-                $ids = array_map('intval', $_POST['ids'] ?? []);
+                $ids = Request::postIds('ids');
                 $repo->bulkPurge($ids);
                 break;
             case 'approve':

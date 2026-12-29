@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Api\Controllers;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider;
 use SimpleCMP\WpSimpleCmp\Service\BridgeNonceService;
 use SimpleCMP\WpSimpleCmp\Service\BridgeRateLimiter;
@@ -35,7 +36,7 @@ class ConsentLogController
         }
 
         $limiter = new BridgeRateLimiter();
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $ip = Request::ip();
         if (!$limiter->isAllowed('consent_log', $ip, 50)) {
             return self::error(429, 'rate_limit_exceeded');
         }

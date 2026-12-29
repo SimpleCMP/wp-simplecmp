@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\DetectionRepository;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
 use SimpleCMP\WpSimpleCmp\Service\LibraryMatcher;
@@ -32,8 +33,8 @@ final class ServiceEditPage
         $values = $service ? self::valuesFromRow($service) : self::prefillFromDetection();
         $errors = [];
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_service_edit')) {
-            [$values, $errors] = self::validate(wp_unslash($_POST), $service, $repo);
+        if (Request::isPost() && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_service_edit')) {
+            [$values, $errors] = self::validate(Request::form(), $service, $repo);
             if ($errors === []) {
                 $data = self::toRow($values);
                 if ($service) {
@@ -268,7 +269,7 @@ final class ServiceEditPage
             'origins' => [], 'cookies' => [], 'vendor' => '', 'vendor_country' => '', 'vendor_address' => '',
             'privacy_policy_url' => '', 'vendor_opt_out_url' => '', 'vendor_partner' => '', 'placeholder_description' => '',
         ];
-        $detectionId = (int) ($_GET['detection'] ?? 0);
+        $detectionId = Request::int('detection', 0);
         if ($detectionId <= 0) {
             return $values;
         }
@@ -294,6 +295,7 @@ final class ServiceEditPage
 
     private static function row(string $label, string $field): void
     {
-        echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . $field . '</td></tr>';
+        // $field is form markup built by the callers from escaped values.
+        echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . $field . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 }

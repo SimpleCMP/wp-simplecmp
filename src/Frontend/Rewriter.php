@@ -76,7 +76,7 @@ class Rewriter
         foreach (iterator_to_array($dom->getElementsByTagName('script')) as $el) {
             $src = $el->getAttribute('src');
             if (empty($src) || $el->hasAttribute('data-name') || $el->hasAttribute('data-no-rewrite')) continue;
-            $host = parse_url($src, PHP_URL_HOST);
+            $host = wp_parse_url($src, PHP_URL_HOST);
             if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
             $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
@@ -96,7 +96,7 @@ class Rewriter
         foreach (iterator_to_array($dom->getElementsByTagName('iframe')) as $el) {
             $src = $el->getAttribute('src');
             if (empty($src) || $src === 'about:blank' || $el->hasAttribute('data-name') || $el->hasAttribute('data-no-rewrite')) continue;
-            $host = parse_url($src, PHP_URL_HOST);
+            $host = wp_parse_url($src, PHP_URL_HOST);
             if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
             $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
@@ -117,7 +117,7 @@ class Rewriter
             if (!$dataName || $el->hasAttribute('data-src')) continue;
             $src = $el->getAttribute('src');
             if (empty($src) || $src === 'about:blank') continue;
-            $host = parse_url($src, PHP_URL_HOST);
+            $host = wp_parse_url($src, PHP_URL_HOST);
             if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
             $el->setAttribute('data-src', $src);
@@ -131,7 +131,7 @@ class Rewriter
                 if ($el->getAttribute('rel') !== 'stylesheet') continue;
                 $href = $el->getAttribute('href');
                 if (empty($href) || $el->hasAttribute('data-href') || $el->hasAttribute('data-no-rewrite')) continue;
-                $host = parse_url($href, PHP_URL_HOST);
+                $host = wp_parse_url($href, PHP_URL_HOST);
                 if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
                 if (in_array($host, $allowedStylesheetHosts, true)) continue;
 
@@ -256,7 +256,7 @@ class Rewriter
 
     private static function urlPath(string $url): ?string
     {
-        $path = parse_url($url, PHP_URL_PATH);
+        $path = wp_parse_url($url, PHP_URL_PATH);
         return is_string($path) ? $path : null;
     }
 

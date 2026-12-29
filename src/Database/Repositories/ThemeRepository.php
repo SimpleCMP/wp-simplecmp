@@ -11,19 +11,21 @@ class ThemeRepository extends AbstractRepository
 
     public function findBySite(string $site): ?object
     {
-        return $this->wpdb->get_row(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE site = %s", $site),
+        $wpdb = $this->wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM %i WHERE site = %s", $this->table, $site),
             OBJECT
         ) ?: null;
     }
 
     public function upsert(string $site, string $tokens): void
     {
+        $wpdb = $this->wpdb;
         $existing = $this->findBySite($site);
         if ($existing) {
-            $this->wpdb->update($this->table, ['tokens' => $tokens, 'updated_at' => current_time('mysql')], ['site' => $site]);
+            $wpdb->update($this->table, ['tokens' => $tokens, 'updated_at' => current_time('mysql')], ['site' => $site]);
         } else {
-            $this->wpdb->insert($this->table, ['site' => $site, 'tokens' => $tokens, 'created_at' => current_time('mysql')]);
+            $wpdb->insert($this->table, ['site' => $site, 'tokens' => $tokens, 'created_at' => current_time('mysql')]);
         }
     }
 
@@ -35,6 +37,7 @@ class ThemeRepository extends AbstractRepository
 
     public function deleteBySite(string $site): void
     {
-        $this->wpdb->delete($this->table, ['site' => $site]);
+        $wpdb = $this->wpdb;
+        $wpdb->delete($this->table, ['site' => $site]);
     }
 }

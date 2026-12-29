@@ -11,8 +11,9 @@ class ServiceRepository extends AbstractRepository
 
     public function findById(int $id): ?object
     {
-        $row = $this->wpdb->get_row(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE id = %d", $id),
+        $wpdb = $this->wpdb;
+        $row = $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM %i WHERE id = %d", $this->table, $id),
             OBJECT
         );
         return $row ?: null;
@@ -20,8 +21,9 @@ class ServiceRepository extends AbstractRepository
 
     public function findByServiceId(string $serviceId): ?object
     {
-        $row = $this->wpdb->get_row(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE service_id = %s", $serviceId),
+        $wpdb = $this->wpdb;
+        $row = $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM %i WHERE service_id = %s", $this->table, $serviceId),
             OBJECT
         );
         return $row ?: null;
@@ -32,8 +34,9 @@ class ServiceRepository extends AbstractRepository
      */
     public function findAll(): array
     {
-        return $this->wpdb->get_results(
-            "SELECT * FROM $this->table WHERE status = 'published' ORDER BY name ASC",
+        $wpdb = $this->wpdb;
+        return $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM %i WHERE status = 'published' ORDER BY name ASC", $this->table),
             OBJECT
         ) ?: [];
     }
@@ -43,10 +46,11 @@ class ServiceRepository extends AbstractRepository
      */
     public function findByOrigin(string $origin): array
     {
-        $results = $this->wpdb->get_results(
-            $this->wpdb->prepare(
-                "SELECT * FROM $this->table WHERE status = 'published' AND origins LIKE %s",
-                '%' . $this->wpdb->esc_like($origin) . '%'
+        $wpdb = $this->wpdb;
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM %i WHERE status = 'published' AND origins LIKE %s",
+                $this->table, '%' . $wpdb->esc_like($origin) . '%'
             ),
             OBJECT
         );
@@ -55,35 +59,40 @@ class ServiceRepository extends AbstractRepository
 
     public function insert(array $data, string $status = 'published'): int
     {
+        $wpdb = $this->wpdb;
         $data['status'] = $status;
         $data['created_at'] = current_time('mysql');
         $data['updated_at'] = current_time('mysql');
 
-        $this->wpdb->insert($this->table, $data);
-        return $this->wpdb->insert_id;
+        $wpdb->insert($this->table, $data);
+        return $wpdb->insert_id;
     }
 
     public function update(int $id, array $data): bool
     {
+        $wpdb = $this->wpdb;
         $data['updated_at'] = current_time('mysql');
-        return (bool) $this->wpdb->update($this->table, $data, ['id' => $id]);
+        return (bool) $wpdb->update($this->table, $data, ['id' => $id]);
     }
 
     public function updateByServiceId(string $serviceId, array $data): bool
     {
+        $wpdb = $this->wpdb;
         $data['updated_at'] = current_time('mysql');
-        return (bool) $this->wpdb->update($this->table, $data, ['service_id' => $serviceId]);
+        return (bool) $wpdb->update($this->table, $data, ['service_id' => $serviceId]);
     }
 
     public function delete(int $id): bool
     {
-        return (bool) $this->wpdb->delete($this->table, ['id' => $id]);
+        $wpdb = $this->wpdb;
+        return (bool) $wpdb->delete($this->table, ['id' => $id]);
     }
 
     public function countAll(): int
     {
-        return (int) $this->wpdb->get_var(
-            "SELECT COUNT(*) FROM $this->table WHERE status = 'published'"
-        );
+        $wpdb = $this->wpdb;
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE status = 'published'"
+        , $this->table));
     }
 }

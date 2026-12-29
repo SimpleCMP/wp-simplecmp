@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ThemeRepository;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\TranslationOverrideRepository;
 use SimpleCMP\WpSimpleCmp\Frontend\ThemeStyles;
@@ -18,20 +19,20 @@ class ThemeDesignerPage
         $saved = false;
         $reset = false;
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['simplecmp_theme_action'] ?? '') === 'reset'
-            && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_theme_reset')
+        if (Request::isPost() && Request::post('simplecmp_theme_action') === 'reset'
+            && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_theme_reset')
         ) {
             $themeRepo->deleteBySite($site);
             $reset = true;
         }
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_theme_save')) {
+        if (Request::isPost() && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_theme_save')) {
             $tokens = wp_json_encode([
-                'preset' => sanitize_text_field($_POST['preset'] ?? 'default'),
-                'brandColor' => sanitize_hex_color($_POST['brand_color'] ?? '#1a73e8'),
-                'surfaceColor' => sanitize_hex_color($_POST['surface_color'] ?? '#ffffff'),
-                'position' => isset(ThemeStyles::POSITIONS[$_POST['position'] ?? '']) ? $_POST['position'] : 'bottom-center',
-                'tone' => sanitize_text_field($_POST['tone'] ?? 'sie'),
+                'preset' => Request::post('preset', 'default'),
+                'brandColor' => sanitize_hex_color(Request::post('brand_color', '#1a73e8')),
+                'surfaceColor' => sanitize_hex_color(Request::post('surface_color', '#ffffff')),
+                'position' => isset(ThemeStyles::POSITIONS[Request::post('position')]) ? Request::post('position') : 'bottom-center',
+                'tone' => Request::post('tone', 'sie'),
             ], JSON_UNESCAPED_UNICODE);
 
             $themeRepo->upsert($site, $tokens);

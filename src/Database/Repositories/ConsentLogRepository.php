@@ -11,11 +11,12 @@ class ConsentLogRepository extends AbstractRepository
 
     public function upsert(array $data): bool
     {
-        $existing = $this->wpdb->get_row(
-            $this->wpdb->prepare(
-                "SELECT id FROM $this->table
+        $wpdb = $this->wpdb;
+        $existing = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT id FROM %i
                  WHERE site = %s AND visitor_id_sha256 = %s AND version_hash = %s AND decision_hash = %s",
-                $data['site'], $data['visitor_id_sha256'], $data['version_hash'], $data['decision_hash']
+                $this->table, $data['site'], $data['visitor_id_sha256'], $data['version_hash'], $data['decision_hash']
             ),
             OBJECT
         );
@@ -25,7 +26,7 @@ class ConsentLogRepository extends AbstractRepository
         }
 
         $data['created_at'] = current_time('mysql');
-        $this->wpdb->insert($this->table, $data);
+        $wpdb->insert($this->table, $data);
         return true;
     }
 
@@ -34,10 +35,11 @@ class ConsentLogRepository extends AbstractRepository
      */
     public function findByVisitor(string $site, string $visitorIdSha256): array
     {
-        return $this->wpdb->get_results(
-            $this->wpdb->prepare(
-                "SELECT * FROM $this->table WHERE site = %s AND visitor_id_sha256 = %s ORDER BY created_at DESC",
-                $site, $visitorIdSha256
+        $wpdb = $this->wpdb;
+        return $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM %i WHERE site = %s AND visitor_id_sha256 = %s ORDER BY created_at DESC",
+                $this->table, $site, $visitorIdSha256
             ),
             OBJECT
         ) ?: [];
@@ -48,10 +50,11 @@ class ConsentLogRepository extends AbstractRepository
      */
     public function findByHash(string $versionHash, int $limit = 100): array
     {
-        return $this->wpdb->get_results(
-            $this->wpdb->prepare(
-                "SELECT * FROM $this->table WHERE version_hash = %s ORDER BY created_at DESC LIMIT %d",
-                $versionHash, $limit
+        $wpdb = $this->wpdb;
+        return $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM %i WHERE version_hash = %s ORDER BY created_at DESC LIMIT %d",
+                $this->table, $versionHash, $limit
             ),
             OBJECT
         ) ?: [];
@@ -59,42 +62,45 @@ class ConsentLogRepository extends AbstractRepository
 
     public function countBySite(string $site): int
     {
-        return (int) $this->wpdb->get_var(
-            $this->wpdb->prepare("SELECT COUNT(*) FROM $this->table WHERE site = %s", $site)
+        $wpdb = $this->wpdb;
+        return (int) $wpdb->get_var(
+            $wpdb->prepare("SELECT COUNT(*) FROM %i WHERE site = %s", $this->table, $site)
         );
     }
 
     public function deleteBySite(string $site): int
     {
-        return (int) $this->wpdb->query(
-            $this->wpdb->prepare("DELETE FROM $this->table WHERE site = %s", $site)
+        $wpdb = $this->wpdb;
+        return (int) $wpdb->query(
+            $wpdb->prepare("DELETE FROM %i WHERE site = %s", $this->table, $site)
         );
     }
 
     public function deleteOlderThan(int $timestamp): int
     {
-        return (int) $this->wpdb->query(
-            $this->wpdb->prepare(
-                "DELETE FROM $this->table WHERE UNIX_TIMESTAMP(created_at) < %d",
-                $timestamp
-            )
+        $wpdb = $this->wpdb;
+        return (int) $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM %i WHERE UNIX_TIMESTAMP(created_at) < %d", $this->table, $timestamp)
         );
     }
 
     /** Rows of a site created before $timestamp (retention). */
     public function countOlderThan(string $site, int $timestamp): int
     {
-        return (int) $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT COUNT(*) FROM $this->table WHERE site = %s AND created_at < %s",
-            $site, wp_date('Y-m-d H:i:s', $timestamp)
+        $wpdb = $this->wpdb;
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE site = %s AND created_at < %s",
+            $this->table, $site, wp_date('Y-m-d H:i:s', $timestamp)
         ));
     }
 
     public function deleteOlderThanForSite(string $site, int $timestamp): int
     {
-        return (int) $this->wpdb->query($this->wpdb->prepare(
-            "DELETE FROM $this->table WHERE site = %s AND created_at < %s",
-            $site, wp_date('Y-m-d H:i:s', $timestamp)
+        $wpdb = $this->wpdb;
+        return (int) $wpdb->query($wpdb->prepare(
+            "DELETE FROM %i WHERE site = %s AND created_at < %s",
+            $this->table, $site, wp_date('Y-m-d H:i:s', $timestamp)
         ));
     }
 
@@ -105,6 +111,7 @@ class ConsentLogRepository extends AbstractRepository
      */
     public function findForExport(string $site, ?string $visitorHash, ?int $since): array
     {
+        $wpdb = $this->wpdb;
         $where = ['site = %s'];
         $params = [$site];
         if ($visitorHash !== null) {
@@ -115,9 +122,8 @@ class ConsentLogRepository extends AbstractRepository
             $where[] = 'created_at >= %s';
             $params[] = wp_date('Y-m-d H:i:s', $since);
         }
-        return $this->wpdb->get_results($this->wpdb->prepare(
-            "SELECT * FROM $this->table WHERE " . implode(' AND ', $where) . ' ORDER BY created_at ASC',
-            $params
-        )) ?: [];
+        return $wpdb->get_results($wpdb->prepare(
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $where holds fixed fragments with placeholders
+            "SELECT * FROM %i WHERE " . implode(' AND ', $where) . ' ORDER BY created_at ASC', array_merge([$this->table], $params))) ?: [];
     }
 }

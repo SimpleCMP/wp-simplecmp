@@ -31,7 +31,7 @@ final class DetectionSanitizer
         if (preg_match('#^https?://#i', $identifier) !== 1) {
             return null;
         }
-        if (self::isVisitorInjected($origin) || self::isVisitorInjected(parse_url($identifier, PHP_URL_HOST) ?: null)) {
+        if (self::isVisitorInjected($origin) || self::isVisitorInjected(wp_parse_url($identifier, PHP_URL_HOST) ?: null)) {
             return null;
         }
         $stripped = self::stripQuery($identifier);

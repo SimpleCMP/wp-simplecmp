@@ -8,7 +8,7 @@ Stable tag: 0.1.0
 License: BSD-3-Clause
 License URI: https://opensource.org/licenses/BSD-3-Clause
 
-Open-source consent manager: blocks third-party content before consent, curated service library, Google Consent Mode v2 and an audit trail for GDPR proof.
+Open-source consent manager: blocks third-party content until consent, with a service library, Consent Mode v2 and a GDPR audit trail.
 
 == Description ==
 

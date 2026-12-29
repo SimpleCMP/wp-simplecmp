@@ -129,7 +129,7 @@ final class WebhookPayloadValidator
         if (!is_array($detections) || $detections === []) {
             return 'Invalid detections';
         }
-        if (!array_is_list($detections)) {
+        if (array_values($detections) !== $detections) {
             return 'detections must be a list, not an object';
         }
         if (count($detections) > self::MAX_DETECTIONS_PER_BATCH) {
@@ -208,7 +208,7 @@ final class WebhookPayloadValidator
         if (!self::isUtf8($s)) {
             return false;
         }
-        $scheme = parse_url($s, PHP_URL_SCHEME);
+        $scheme = wp_parse_url($s, PHP_URL_SCHEME);
         return $scheme === 'http' || $scheme === 'https';
     }
 }

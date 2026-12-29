@@ -11,8 +11,9 @@ class ActiveSettingsRepository extends AbstractRepository
 
     public function findBySite(string $site): ?object
     {
-        return $this->wpdb->get_row(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE site = %s", $site),
+        $wpdb = $this->wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM %i WHERE site = %s", $this->table, $site),
             OBJECT
         ) ?: null;
     }
@@ -25,15 +26,16 @@ class ActiveSettingsRepository extends AbstractRepository
 
     public function upsert(string $site, string $activeJson, int $userId): void
     {
+        $wpdb = $this->wpdb;
         $existing = $this->findBySite($site);
         if ($existing) {
-            $this->wpdb->update($this->table, [
+            $wpdb->update($this->table, [
                 'active_json' => $activeJson,
                 'last_modified_be_user' => $userId,
                 'updated_at' => current_time('mysql'),
             ], ['site' => $site]);
         } else {
-            $this->wpdb->insert($this->table, [
+            $wpdb->insert($this->table, [
                 'site' => $site,
                 'active_json' => $activeJson,
                 'last_modified_be_user' => $userId,
@@ -47,7 +49,8 @@ class ActiveSettingsRepository extends AbstractRepository
      */
     public function getAllSites(): array
     {
-        $results = $this->wpdb->get_col("SELECT DISTINCT site FROM $this->table");
+        $wpdb = $this->wpdb;
+        $results = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT site FROM %i", $this->table));
         return $results ?: [];
     }
 }

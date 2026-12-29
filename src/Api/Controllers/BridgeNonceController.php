@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Api\Controllers;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Service\BridgeNonceService;
 use SimpleCMP\WpSimpleCmp\Service\BridgeRateLimiter;
 
@@ -19,7 +20,7 @@ class BridgeNonceController
     public static function handle(\WP_REST_Request $request): \WP_REST_Response
     {
         $limiter = new BridgeRateLimiter();
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $ip = Request::ip();
 
         if (!$limiter->isAllowed('bridge_nonce', $ip, 30)) {
             return new \WP_REST_Response(

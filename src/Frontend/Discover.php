@@ -30,7 +30,7 @@ final class Discover
 
     public static function active(): bool
     {
-        return isset($_GET[self::PARAM]) && $_GET[self::PARAM] === '1'
+        return \SimpleCMP\WpSimpleCmp\Support\Request::get(self::PARAM) === '1'
             && function_exists('current_user_can') && current_user_can('manage_options');
     }
 
@@ -50,8 +50,7 @@ final class Discover
         }
         self::$recorded[$kind . ':' . $identifier] = true;
 
-        $scheme = is_ssl() ? 'https://' : 'http://';
-        $page = DetectionSanitizer::stripQuery($scheme . ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? '/'));
+        $page = DetectionSanitizer::stripQuery(\SimpleCMP\WpSimpleCmp\Support\Request::currentUrl());
 
         global $wpdb;
         (new DetectionRepository($wpdb))->upsert([

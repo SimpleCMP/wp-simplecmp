@@ -48,7 +48,7 @@ final class DiscoverPage
             'stopped' => /* translators: %d: number of pages */ __('Stopped after %d pages.', 'wp-simplecmp'),
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
 
-        echo '<script>(function(){'
+        wp_print_inline_script_tag('(function(){'
             . 'var d=' . $data . ',i=0,stop=false,timer=null;'
             . 'var f=document.getElementById("simplecmp-discover-frame"),s=document.getElementById("simplecmp-discover-status"),'
             . 'p=document.getElementById("simplecmp-discover-progress"),b=document.getElementById("simplecmp-discover-start"),x=document.getElementById("simplecmp-discover-stop");'
@@ -63,7 +63,7 @@ final class DiscoverPage
             . 'function finish(){b.disabled=false;x.disabled=true;f.src="about:blank";}'
             . 'b.addEventListener("click",function(){i=0;stop=false;p.value=0;b.disabled=true;x.disabled=false;next();});'
             . 'x.addEventListener("click",function(){stop=true;});'
-            . '})();</script>';
+            . '})();');
 
         echo '</div>';
     }

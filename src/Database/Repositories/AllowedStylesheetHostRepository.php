@@ -14,33 +14,37 @@ class AllowedStylesheetHostRepository extends AbstractRepository
      */
     public function findBySource(string $source): array
     {
-        return $this->wpdb->get_results(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE source = %s", $source),
+        $wpdb = $this->wpdb;
+        return $wpdb->get_results(
+            $wpdb->prepare("SELECT * FROM %i WHERE source = %s", $this->table, $source),
             OBJECT
         ) ?: [];
     }
 
     public function exists(string $source, string $host): bool
     {
-        $count = $this->wpdb->get_var(
-            $this->wpdb->prepare("SELECT COUNT(*) FROM $this->table WHERE source = %s AND host = %s", $source, $host)
+        $wpdb = $this->wpdb;
+        $count = $wpdb->get_var(
+            $wpdb->prepare("SELECT COUNT(*) FROM %i WHERE source = %s AND host = %s", $this->table, $source, $host)
         );
         return (int) $count > 0;
     }
 
     public function insert(string $source, string $host): int
     {
-        $this->wpdb->insert($this->table, [
+        $wpdb = $this->wpdb;
+        $wpdb->insert($this->table, [
             'source' => $source,
             'host' => $host,
             'created_at' => current_time('mysql'),
             'updated_at' => current_time('mysql'),
         ]);
-        return $this->wpdb->insert_id;
+        return $wpdb->insert_id;
     }
 
     public function delete(string $source, string $host): bool
     {
-        return (bool) $this->wpdb->delete($this->table, ['source' => $source, 'host' => $host]);
+        $wpdb = $this->wpdb;
+        return (bool) $wpdb->delete($this->table, ['source' => $source, 'host' => $host]);
     }
 }

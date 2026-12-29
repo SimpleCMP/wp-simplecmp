@@ -214,7 +214,8 @@ class Activator
     {
         global $wpdb;
 
-        $sql = "CREATE TABLE IF NOT EXISTS `$tableName` ($columns) $charsetCollate";
-        $wpdb->query($sql);
+        // DDL from the fixed column lists above; identifiers cannot be bound.
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+        $wpdb->query("CREATE TABLE IF NOT EXISTS `$tableName` ($columns) $charsetCollate");
     }
 }

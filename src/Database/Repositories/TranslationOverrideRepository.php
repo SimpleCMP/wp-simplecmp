@@ -11,19 +11,21 @@ class TranslationOverrideRepository extends AbstractRepository
 
     public function findBySite(string $site): ?object
     {
-        return $this->wpdb->get_row(
-            $this->wpdb->prepare("SELECT * FROM $this->table WHERE site = %s", $site),
+        $wpdb = $this->wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM %i WHERE site = %s", $this->table, $site),
             OBJECT
         ) ?: null;
     }
 
     public function upsert(string $site, string $overrides): void
     {
+        $wpdb = $this->wpdb;
         $existing = $this->findBySite($site);
         if ($existing) {
-            $this->wpdb->update($this->table, ['overrides' => $overrides, 'updated_at' => current_time('mysql')], ['site' => $site]);
+            $wpdb->update($this->table, ['overrides' => $overrides, 'updated_at' => current_time('mysql')], ['site' => $site]);
         } else {
-            $this->wpdb->insert($this->table, ['site' => $site, 'overrides' => $overrides, 'created_at' => current_time('mysql')]);
+            $wpdb->insert($this->table, ['site' => $site, 'overrides' => $overrides, 'created_at' => current_time('mysql')]);
         }
     }
 

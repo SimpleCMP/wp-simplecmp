@@ -54,7 +54,7 @@ class CspHeaders
                 if (str_starts_with($origin, 'http://')) {
                     $scheme = 'http';
                 }
-                $host = parse_url('scheme://' . ltrim($origin, '*.'), PHP_URL_HOST) ?: $origin;
+                $host = wp_parse_url('scheme://' . ltrim($origin, '*.'), PHP_URL_HOST) ?: $origin;
                 if (!$host) continue;
 
                 $originUrl = $scheme . '://' . $host;

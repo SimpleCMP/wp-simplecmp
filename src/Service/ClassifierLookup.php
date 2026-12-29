@@ -105,7 +105,7 @@ class ClassifierLookup
         }
 
         $dailyBudget = (int) get_option('simplecmp_library_upstream_daily_budget', 1000);
-        $todayKey = 'simplecmp_upstream_calls_' . date('Ymd');
+        $todayKey = 'simplecmp_upstream_calls_' . gmdate('Ymd');
         $todayCalls = (int) get_transient($todayKey);
 
         if ($todayCalls >= $dailyBudget) {

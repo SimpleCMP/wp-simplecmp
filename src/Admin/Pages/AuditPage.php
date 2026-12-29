@@ -2,6 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
+use SimpleCMP\WpSimpleCmp\Support\Request;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ConfigSnapshotRepository;
 
 class AuditPage
@@ -12,7 +13,7 @@ class AuditPage
         $repo = new ConfigSnapshotRepository($wpdb);
         $site = 'default';
 
-        $page = max(1, (int) ($_GET['paged'] ?? 1));
+        $page = max(1, Request::int('paged', 1));
         $perPage = 50;
         $offset = ($page - 1) * $perPage;
 
@@ -20,8 +21,8 @@ class AuditPage
         $total = $repo->countBySite($site);
         $totalPages = ceil($total / $perPage);
 
-        $action = $_GET['action'] ?? '';
-        $detailId = (int) ($_GET['id'] ?? 0);
+        $action = Request::get('action', '');
+        $detailId = Request::int('id', 0);
 
         echo '<div class="wrap">';
         echo '<h1>' . esc_html__('Audit Trail — Config Snapshots', 'wp-simplecmp') . '</h1>';
@@ -68,7 +69,7 @@ class AuditPage
             echo '<div class="tablenav"><div class="tablenav-pages">';
             for ($i = 1; $i <= $totalPages; $i++) {
                 $cls = $i === $page ? 'current' : '';
-                echo '<a class="page-numbers ' . $cls . '" href="' . esc_url(admin_url("admin.php?page=simplecmp-audit&paged={$i}")) . '">' . $i . '</a>';
+                echo '<a class="page-numbers ' . esc_attr($cls) . '" href="' . esc_url(admin_url("admin.php?page=simplecmp-audit&paged={$i}")) . '">' . (int) $i . '</a>';
             }
             echo '</div></div>';
         }
