@@ -46,12 +46,14 @@ class BridgeNonceService
             return false;
         }
 
-        // Try current and previous tick to account for clock drift
+        // Tokens are bound to an hourly interval. Accept the current and
+        // the previous one, so a token issued just before the hour turns
+        // stays valid for at least one TTL (cached pages refresh via the
+        // bridge-nonce endpoint after that).
         $now = time();
-        for ($ts = $now; $ts >= $now - 5; $ts--) {
+        foreach ([$now, $now - self::TTL] as $ts) {
             if (hash_equals($this->computeNonce($secret, $source, $ts), $nonce)) {
-                // Check TTL
-                return ($now - $ts) <= self::TTL;
+                return true;
             }
         }
 

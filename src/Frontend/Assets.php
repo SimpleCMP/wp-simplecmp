@@ -8,6 +8,8 @@ use SimpleCMP\WpSimpleCmp\Database\Repositories\ThemeRepository;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\TranslationOverrideRepository;
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ManagedTrackerRepository;
 use SimpleCMP\WpSimpleCmp\Tracker\TrackerRegistry;
+use SimpleCMP\WpSimpleCmp\Service\BridgeNonceService;
+use SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider;
 
 class Assets
 {
@@ -102,10 +104,25 @@ class Assets
             ];
         }
 
-        // CMS bridge config
+        // CMS bridge config. Only with a bridge secret: without it the
+        // receiver refuses every POST, so the bridge would fail silently.
         $bridgeUrl = $resolver->get('simplecmp_cms_bridge_url', '');
-        if ($bridgeUrl) {
-            $config['cmsBridgeUrl'] = $bridgeUrl;
+        if ($bridgeUrl && (new BridgeSecretProvider())->hasSecret()) {
+            $source = self::bridgeSource((string) $config['storageName']);
+            $nonce = (new BridgeNonceService())->issue($source);
+            if (isset($nonce['token'])) {
+                $config['cmsBridgeUrl'] = $bridgeUrl;
+                // The bundle sends the token as `Authorization: Bearer …`
+                // and fetches a fresh one from refreshUrl on a 401 (page
+                // caches keep serving HTML with an expired token).
+                $config['cmsBridgeAuth'] = [
+                    'token' => $nonce['token'],
+                    'refreshUrl' => add_query_arg('source', $source, rest_url('simplecmp/v1/bridge-nonce')),
+                ];
+                $config['cmsBridge'] = ['source' => $source];
+                // The recorder only reports while record mode is on.
+                $config['record'] = ['silenceProductionWarning' => true];
+            }
         }
 
         // Consent log URL
@@ -150,6 +167,19 @@ class Assets
         }
 
         return $config;
+    }
+
+    /**
+     * Bridge source that passes the receiver's `^[a-z0-9_-]{1,64}$` check.
+     * The nonce is bound to this exact string. `storageName` (the consent
+     * cookie name) is left as it is.
+     */
+    private static function bridgeSource(string $storageName): string
+    {
+        $source = strtolower($storageName);
+        $source = (string) preg_replace('/[^a-z0-9_-]+/', '-', $source);
+        $source = substr(trim($source, '-'), 0, 64);
+        return $source !== '' ? $source : 'simplecmp-default';
     }
 
     /**

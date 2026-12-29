@@ -28,8 +28,15 @@ class DetectionListPresenter
             return 'dismissed';
         }
 
-        $identifier = $detection->identifier;
         $kind = $detection->kind;
+        // Bridge v2 reports resources as script/iframe/image/link/request
+        // with the full URL as identifier; services match by host.
+        $identifier = $kind === 'cookie'
+            ? $detection->identifier
+            : (string) ($detection->origin ?: (wp_parse_url($detection->identifier, PHP_URL_HOST) ?: $detection->identifier));
+        if ($kind !== 'cookie') {
+            $kind = 'origin';
+        }
 
         // Check registry first
         $registryServices = $this->serviceRepo->findAll();

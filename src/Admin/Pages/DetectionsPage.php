@@ -188,17 +188,29 @@ class DetectionsPage
         $serviceCurator = new \SimpleCMP\WpSimpleCmp\Service\ServiceCurator();
         $library = new \SimpleCMP\WpSimpleCmp\Library\ServicesLibrary();
 
-        // Try to find the matching library entry
+        // Cookies match by name, resources by host (bridge v2 sends the
+        // full URL as identifier and the host as origin).
+        $isCookie = $detection->kind === 'cookie';
+        $needle = $isCookie
+            ? (string) $detection->identifier
+            : (string) ($detection->origin ?: (wp_parse_url($detection->identifier, PHP_URL_HOST) ?: $detection->identifier));
+        $needle = preg_replace('/^www\./', '', $needle);
+
         foreach ($library->all() as $entry) {
             $matches = $entry['matches'] ?? [];
-            foreach ($matches['cookies'] ?? [] as $cookie) {
-                if (($cookie['name'] ?? '') === $detection->identifier) {
-                    $serviceCurator->adoptFromLibrary($entry['service_id'] ?? '');
-                    return;
+            if ($isCookie) {
+                foreach ($matches['cookies'] ?? [] as $cookie) {
+                    $name = is_array($cookie) ? ($cookie['name'] ?? '') : (string) $cookie;
+                    if ($name === $needle) {
+                        $serviceCurator->adoptFromLibrary($entry['service_id'] ?? '');
+                        return;
+                    }
                 }
+                continue;
             }
             foreach (array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []) as $origin) {
-                if ($detection->identifier === $origin || str_ends_with($detection->identifier, $origin)) {
+                $origin = preg_replace('/^(\*\.|www\.)/', '', (string) $origin);
+                if ($origin !== '' && ($needle === $origin || str_ends_with($needle, '.' . $origin))) {
                     $serviceCurator->adoptFromLibrary($entry['service_id'] ?? '');
                     return;
                 }
