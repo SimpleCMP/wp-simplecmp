@@ -4,6 +4,8 @@ namespace SimpleCMP\WpSimpleCmp\Admin\Pages;
 
 use SimpleCMP\WpSimpleCmp\Database\Repositories\ManagedTrackerRepository;
 use SimpleCMP\WpSimpleCmp\Tracker\TrackerRegistry;
+use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
+use SimpleCMP\WpSimpleCmp\Service\ServiceCurator;
 
 class TrackerSetupPage
 {
@@ -17,36 +19,23 @@ class TrackerSetupPage
         $action = $_GET['action'] ?? 'list';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_tracker_save')) {
-            $trackerType = sanitize_text_field($_POST['tracker_type'] ?? '');
-            $configParts = [];
-
-            switch ($trackerType) {
-                case 'ga4':
-                    $configParts['measurement_id'] = sanitize_text_field($_POST['measurement_id'] ?? '');
-                    break;
-                case 'gtm':
-                    $configParts['container_id'] = sanitize_text_field($_POST['container_id'] ?? '');
-                    break;
-                case 'matomo':
-                    $configParts['matomo_url'] = sanitize_text_field($_POST['matomo_url'] ?? '');
-                    $configParts['site_id'] = sanitize_text_field($_POST['site_id'] ?? '');
-                    break;
-                case 'meta':
-                    $configParts['pixel_id'] = sanitize_text_field($_POST['pixel_id'] ?? '');
-                    break;
-                case 'microsoft_uet':
-                    $configParts['tag_id'] = sanitize_text_field($_POST['tag_id'] ?? '');
-                    break;
+            [$trackerType, $serviceId, $config, $errors] = self::validate(wp_unslash($_POST), $registry);
+            if ($errors === []) {
+                $serviceNote = self::ensureService($serviceId, $registry->get($trackerType), $config);
+                $repo->insert([
+                    'site' => $site,
+                    'tracker_type' => $trackerType,
+                    'service_id' => $serviceId,
+                    'config' => wp_json_encode($config),
+                ]);
+                echo '<div class="notice notice-success"><p>' . esc_html__('Tracker saved.', 'wp-simplecmp') . ($serviceNote !== '' ? ' ' . esc_html($serviceNote) : '') . '</p></div>';
+                $action = 'list';
+            } else {
+                foreach ($errors as $error) {
+                    echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
+                }
+                $action = 'new';
             }
-
-            $repo->insert([
-                'site' => $site,
-                'tracker_type' => $trackerType,
-                'service_id' => sanitize_text_field($_POST['service_id'] ?? ''),
-                'config' => wp_json_encode($configParts),
-            ]);
-
-            echo '<div class="notice notice-success"><p>' . esc_html__('Tracker saved.', 'wp-simplecmp') . '</p></div>';
         }
 
         if ($action === 'delete' && wp_verify_nonce($_GET['_wpnonce'] ?? '', 'simplecmp_tracker_delete')) {
@@ -91,7 +80,11 @@ class TrackerSetupPage
 
             echo '<tr>';
             echo '<td>' . esc_html($tracker->tracker_type) . '</td>';
-            echo '<td>' . esc_html($tracker->service_id) . '</td>';
+            echo '<td>' . esc_html($tracker->service_id);
+            if (!(new ServiceRepository($GLOBALS['wpdb']))->findByServiceId((string) $tracker->service_id)) {
+                echo '<br><span style="color:#b32d2e">' . esc_html__('Not in the service registry: visitors cannot consent, the tracker never loads.', 'wp-simplecmp') . '</span>';
+            }
+            echo '</td>';
             echo '<td><pre style="margin:0;font-size:11px">' . esc_html(json_encode($config, JSON_PRETTY_PRINT)) . '</pre></td>';
             echo '<td>';
             echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp-trackers&action=delete&id={$tracker->id}"), 'simplecmp_tracker_delete')) . '" class="button button-small">' . esc_html__('Delete', 'wp-simplecmp') . '</a>';
@@ -117,7 +110,8 @@ class TrackerSetupPage
         echo '</select></td></tr>';
 
         echo '<tr><th>' . esc_html__('Service ID', 'wp-simplecmp') . '</th><td>';
-        echo '<input type="text" name="service_id" value="" class="regular-text" placeholder="google-analytics">';
+        echo '<input type="text" name="service_id" value="" class="regular-text" placeholder="' . esc_attr__('default for the tracker type', 'wp-simplecmp') . '">';
+        echo '<p class="description">' . esc_html__('The service visitors consent to. Leave empty for the default (e.g. google-analytics). A missing service is adopted from the library or created.', 'wp-simplecmp') . '</p>';
         echo '</td></tr>';
 
         echo '<tr class="simplecmp-field-set ga4"><th><label for="measurement_id">' . esc_html__('Measurement ID', 'wp-simplecmp') . '</label></th><td>';
@@ -153,5 +147,92 @@ class TrackerSetupPage
             document.querySelectorAll(".simplecmp-field-set." + this.value).forEach(function(el) { el.style.display = ""; });
         });
         </script>';
+    }
+
+    /** Input format per tracker type: field => regex. */
+    private const FIELDS = [
+        'ga4' => ['measurement_id' => '/^G-[A-Z0-9]{4,20}$/'],
+        'gtm' => ['container_id' => '/^GTM-[A-Z0-9]{4,12}$/'],
+        'matomo' => ['matomo_url' => null, 'site_id' => '/^[0-9]{1,9}$/'],
+        'meta' => ['pixel_id' => '/^[0-9]{6,20}$/'],
+        'microsoft_uet' => ['tag_id' => '/^[0-9]{4,20}$/'],
+    ];
+
+    /** Default purposes of a service created for a tracker. */
+    private const PURPOSES = [
+        'ga4' => ['analytics'],
+        'gtm' => ['functional'],
+        'matomo' => ['analytics'],
+        'meta' => ['marketing'],
+        'microsoft_uet' => ['marketing'],
+    ];
+
+    /**
+     * @return array{0: string, 1: string, 2: array<string, string>, 3: list<string>}
+     */
+    private static function validate(array $input, TrackerRegistry $registry): array
+    {
+        $errors = [];
+        $type = sanitize_key((string) ($input['tracker_type'] ?? ''));
+        $provider = isset(self::FIELDS[$type]) ? $registry->get($type) : null;
+        if (!$provider) {
+            return [$type, '', [], [__('Unknown tracker type.', 'wp-simplecmp')]];
+        }
+
+        $config = [];
+        foreach (self::FIELDS[$type] as $field => $pattern) {
+            $value = trim((string) ($input[$field] ?? ''));
+            if ($field === 'matomo_url') {
+                $value = rtrim(esc_url_raw($value, ['https']), '/');
+                if ($value === '' || wp_parse_url($value, PHP_URL_QUERY) !== null) {
+                    $errors[] = __('Matomo URL: the https:// address of your Matomo installation, without matomo.php.', 'wp-simplecmp');
+                }
+            } else {
+                $value = strtoupper($value); // IDs are case-insensitive, stored as shown by the vendor
+                if (preg_match($pattern, $value) !== 1) {
+                    $errors[] = sprintf(__('"%1$s" is not a valid %2$s.', 'wp-simplecmp'), $value, $field);
+                }
+            }
+            $config[$field] = $value;
+        }
+
+        $serviceId = strtolower(trim((string) ($input['service_id'] ?? '')));
+        if ($serviceId === '') {
+            $serviceId = $provider->getDefaultServiceId();
+        } elseif (preg_match('/^[a-z0-9][a-z0-9._-]{0,99}$/', $serviceId) !== 1) {
+            $errors[] = __('Service ID: lowercase letters, digits, "-", "_" and "." only.', 'wp-simplecmp');
+        }
+
+        return [$type, $serviceId, $config, $errors];
+    }
+
+    /**
+     * The tracker is released by consent to its service, so that service
+     * must exist in the registry: adopt it from the library, or create it
+     * from the provider's data.
+     */
+    private static function ensureService(string $serviceId, object $provider, array $config): string
+    {
+        global $wpdb;
+        $repo = new ServiceRepository($wpdb);
+        if ($repo->findByServiceId($serviceId)) {
+            return '';
+        }
+        if ((new ServiceCurator())->adoptFromLibrary($serviceId)) {
+            return sprintf(__('Service "%s" was adopted from the library.', 'wp-simplecmp'), $serviceId);
+        }
+        $data = $provider->buildServiceData($config);
+        $host = wp_parse_url((string) $provider->getLoaderUrl($config), PHP_URL_HOST);
+        $repo->insert([
+            'service_id' => $serviceId,
+            'name' => (string) ($data['name'] ?? $serviceId),
+            'purposes' => wp_json_encode(self::PURPOSES[$provider->getType()] ?? ['analytics']),
+            'origins' => wp_json_encode($host ? [$host] : []),
+            'cookies' => wp_json_encode([]),
+            'vendor' => $data['vendor'] ?? null,
+            'vendor_country' => $data['vendor_country'] ?? null,
+            'placeholder_title' => (string) ($data['name'] ?? $serviceId),
+        ]);
+        return sprintf(__('Service "%s" was created; review its details under Services.', 'wp-simplecmp'), $serviceId);
     }
 }
