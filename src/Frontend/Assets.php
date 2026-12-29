@@ -78,6 +78,15 @@ class Assets
             'after'
         );
 
+        // Theme Designer colours and banner position (shadow-DOM sheet).
+        global $wpdb;
+        $theme = (new ThemeRepository($wpdb))->findBySite('default');
+        $themeTokens = $theme && $theme->tokens ? json_decode($theme->tokens, true) : null;
+        $themeRules = is_array($themeTokens) ? ThemeStyles::rules($themeTokens) : [];
+        if ($themeRules !== []) {
+            wp_add_inline_script('simplecmp', ThemeStyles::script($themeRules), 'after');
+        }
+
         if ($trackers !== []) {
             add_action('wp_footer', static function () use ($trackers) {
                 self::printTrackers($trackers);
@@ -187,8 +196,8 @@ class Assets
 
         // Theme Designer. The bundle's `theme` is the name of a framework
         // adapter, not the token set; the informal register ("Du") is a
-        // per-language flag in `tones`. Colours and position are not
-        // applied yet (t3-simplecmp injects them as shadow-DOM CSS).
+        // per-language flag in `tones`. Colours and position are applied
+        // as shadow-DOM CSS, see ThemeStyles.
         $theme = $themeRepo->findBySite($site);
         $tokens = $theme && $theme->tokens ? json_decode($theme->tokens, true) : null;
         if (is_array($tokens)) {
