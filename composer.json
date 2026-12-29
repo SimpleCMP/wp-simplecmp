@@ -2,7 +2,7 @@
   "name": "simplecmp/wp-simplecmp",
   "description": "SimpleCMP Consent Manager for WordPress – open-source consent banner with tracker auto-detection, service database, and CMS-bridge webhook.",
   "type": "wordpress-plugin",
-  "license": "BSD-3-Clause",
+  "license": "GPL-2.0-or-later",
   "authors": [
     {
       "name": "Sven Wappler",

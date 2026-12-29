@@ -1,12 +1,12 @@
 === SimpleCMP – Consent Manager ===
-Contributors: simplecmp
+Contributors: svewap
 Tags: cookie consent, gdpr, dsgvo, consent mode, cookie banner
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 0.1.0
-License: BSD-3-Clause
-License URI: https://opensource.org/licenses/BSD-3-Clause
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Open-source consent manager: blocks third-party content until consent, with a service library, Consent Mode v2 and a GDPR audit trail.
 
@@ -75,6 +75,8 @@ SimpleCMP itself does not call external servers. The consent banner, its transla
 == Source code ==
 
 The consent banner (`assets/js/frontend/*.global.js`) is a minified build of the open-source SimpleCMP engine. Its TypeScript sources and build setup (pnpm, tsup) are at https://github.com/SimpleCMP/simplecmp — this release ships version 0.5.0, commit 9b5ba26. The plugin's own PHP code is developed at https://github.com/SimpleCMP/wp-simplecmp.
+
+The plugin is licensed under the GPL, version 2 or later. The bundled engine (`assets/js/frontend/`) and the service library (`data/`, from https://github.com/SimpleCMP/services-library) are BSD-3-Clause, a GPL-compatible licence.
 
 == Changelog ==
 

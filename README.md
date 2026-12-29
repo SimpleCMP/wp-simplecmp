@@ -132,4 +132,4 @@ deleted* under **SimpleCMP → Settings** before deleting.
 
 ## License
 
-BSD-3-Clause
+GPL-2.0-or-later, see [LICENSE](LICENSE). The bundled SimpleCMP engine (`assets/js/frontend/`) and the service library (`data/`) are BSD-3-Clause, which is GPL-compatible.

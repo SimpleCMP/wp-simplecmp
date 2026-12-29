@@ -7,8 +7,8 @@
  * Requires at least: 6.3
  * Requires PHP: 8.1
  * Author: SimpleCMP
- * License: BSD-3-Clause
- * License URI: https://opensource.org/licenses/BSD-3-Clause
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: simplecmp
  * Domain Path: /languages
  */
