@@ -61,6 +61,10 @@ final class LibraryMatcher
      */
     public static function hostAndPath(string $identifier, ?string $origin = null): array
     {
+        // `origin` is a host for bundle-0.5 detections, a URL in older rows.
+        if ($origin !== null && str_contains($origin, '://')) {
+            $origin = wp_parse_url($origin, PHP_URL_HOST) ?: null;
+        }
         $host = wp_parse_url($identifier, PHP_URL_HOST);
         if (is_string($host) && $host !== '') {
             $path = wp_parse_url($identifier, PHP_URL_PATH);

@@ -88,6 +88,85 @@ class ServiceCurator
         return $this->serviceRepo->update($id, $data);
     }
 
+    /**
+     * Fields a library update refreshes. Name, description, purposes,
+     * placeholder texts and `required` stay as curated.
+     *
+     * @return array<string, mixed> column => value from the library entry
+     */
+    private function libraryFields(array $entry): array
+    {
+        return [
+            'origins' => $this->extractOrigins($entry),
+            'cookies' => wp_json_encode(array_values($entry['matches']['cookies'] ?? []), JSON_UNESCAPED_SLASHES),
+            'vendor' => self::vendorField($entry, 'vendor', 'name'),
+            'vendor_country' => self::vendorField($entry, 'vendorCountry', 'country'),
+            'vendor_address' => self::jsonOrString(self::vendorField($entry, 'vendorAddress', 'address')),
+            'vendor_opt_out_url' => self::vendorField($entry, 'vendorOptOutUrl', 'optOutUrl'),
+            'vendor_partner' => self::jsonOrString(self::vendorField($entry, 'vendorPartner', 'partner')),
+            'vendor_description' => self::vendorField($entry, 'vendorDescription', 'description'),
+            'privacy_policy_url' => $entry['privacyPolicyUrl'] ?? null,
+            'i18n' => isset($entry['i18n']) ? wp_json_encode($entry['i18n'], JSON_UNESCAPED_UNICODE) : null,
+        ];
+    }
+
+    /**
+     * Columns where an adopted service differs from its library entry, or
+     * null when it was not adopted / the entry is gone (orphaned).
+     *
+     * @return list<string>|null
+     */
+    public function libraryChanges(object $row): ?array
+    {
+        if (empty($row->library_adopted_at)) {
+            return null;
+        }
+        $entry = $this->library->find((string) $row->service_id);
+        if ($entry === null) {
+            return null;
+        }
+        $changed = [];
+        foreach ($this->libraryFields($entry) as $column => $value) {
+            if (!self::sameValue($row->{$column} ?? null, $value)) {
+                $changed[] = $column;
+            }
+        }
+        return $changed;
+    }
+
+    /** Applies the library's current matching rules and vendor data. */
+    public function applyLibraryUpdate(int $id): bool
+    {
+        $row = $this->serviceRepo->findById($id);
+        if (!$row || empty($row->library_adopted_at)) {
+            return false;
+        }
+        $entry = $this->library->find((string) $row->service_id);
+        if ($entry === null) {
+            return false;
+        }
+        $data = $this->libraryFields($entry);
+        $data['library_adopted_at'] = time();
+        return $this->serviceRepo->update($id, $data);
+    }
+
+    /** JSON columns compare by content, text columns by value. */
+    private static function sameValue(mixed $stored, mixed $library): bool
+    {
+        if (($stored === null || $stored === '') && ($library === null || $library === '')) {
+            return true;
+        }
+        if (!is_string($stored) || !is_string($library)) {
+            return $stored === $library;
+        }
+        $a = json_decode($stored, true);
+        $b = json_decode($library, true);
+        if (is_array($a) && is_array($b)) {
+            return $a == $b;
+        }
+        return $stored === $library;
+    }
+
     private function extractOrigins(array $entry): string
     {
         $origins = $entry['matches']['origins'] ?? [];

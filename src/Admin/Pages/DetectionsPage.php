@@ -127,7 +127,7 @@ class DetectionsPage
                 echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=approve&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Approve', 'wp-simplecmp') . '</a> ';
             }
             if ($state === 'unknown') {
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=curate&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Curate', 'wp-simplecmp') . '</a> ';
+                echo '<a href="' . esc_url(admin_url("admin.php?page=simplecmp-services&action=new&detection={$detection->id}")) . '" class="button button-small">' . esc_html__('Curate', 'wp-simplecmp') . '</a> ';
             }
             if ($state !== 'dismissed') {
                 echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=dismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Dismiss', 'wp-simplecmp') . '</a>';

@@ -11,6 +11,7 @@ class EffectiveSettingsResolver
     public const EDITOR_CONTENT_KEYS = [
         'simplecmp_enabled',
         'simplecmp_storage_name',
+        'simplecmp_cookie_expires_after_days',
         'simplecmp_privacy_policy_url',
         'simplecmp_imprint_url',
         'simplecmp_floating_trigger_label',

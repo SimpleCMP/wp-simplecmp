@@ -7,6 +7,22 @@ use SimpleCMP\WpSimpleCmp\Database\Repositories\ActiveSettingsRepository;
 
 class SettingsPage
 {
+    /** Fields of the settings form (short key => input type). */
+    private const FORM_FIELDS = [
+        'enabled' => 'checkbox',
+        'storage_name' => 'text',
+        'cookie_expires_after_days' => 'number',
+        'privacy_policy_url' => 'url',
+        'imprint_url' => 'url',
+        'floating_trigger_label' => 'text',
+        'respect_gpc' => 'checkbox',
+        'regime_default' => 'select',
+        'hide_decline_all' => 'checkbox',
+        'universal_blocking_enabled' => 'checkbox',
+        'universal_blocking_block_stylesheets' => 'checkbox',
+        'universal_blocking_allowlist' => 'textarea',
+    ];
+
     public static function render(): void
     {
         global $wpdb;
@@ -19,18 +35,26 @@ class SettingsPage
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_settings_save')) {
             $active = [];
 
-            $editorKeys = EffectiveSettingsResolver::EDITOR_CONTENT_KEYS;
-            foreach ($editorKeys as $key) {
-                $shortKey = str_replace('simplecmp_', '', $key);
+            // Every field of the form is stored, including unchecked boxes
+            // ("0") and emptied texts (""): a missing key would fall back to
+            // the wp_option, so a setting could never be switched off here.
+            foreach (self::FORM_FIELDS as $shortKey => $type) {
+                $key = 'simplecmp_' . $shortKey;
                 $value = $_POST[$shortKey] ?? null;
-                if ($value === null || $value === '') {
+                if ($type === 'checkbox') {
+                    $active[$key] = $value === '1' ? '1' : '0';
+                    continue;
+                }
+                $value = wp_unslash((string) ($value ?? ''));
+                if ($key === 'simplecmp_cookie_expires_after_days') {
+                    $active[$key] = (string) max(1, min(395, (int) ($value !== '' ? $value : 120)));
                     continue;
                 }
                 // The allowlist is one host per line; sanitize_text_field()
                 // would join the lines into a single unusable entry.
                 $active[$key] = $key === 'simplecmp_universal_blocking_allowlist'
-                    ? implode("\n", array_filter(array_map('trim', explode("\n", sanitize_textarea_field(wp_unslash($value))))))
-                    : sanitize_text_field(wp_unslash($value));
+                    ? implode("\n", array_filter(array_map('trim', explode("\n", sanitize_textarea_field($value)))))
+                    : sanitize_text_field($value);
             }
 
             $userId = get_current_user_id();
@@ -54,12 +78,17 @@ class SettingsPage
             echo '<div class="notice notice-success"><p>' . esc_html__('Settings saved.', 'wp-simplecmp') . '</p></div>';
         }
 
+        if (trim((string) $resolver->get('simplecmp_privacy_policy_url', '')) === '' && get_privacy_policy_url() === '') {
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__('No privacy policy URL: the banner shows no link to your privacy policy, which the GDPR requires before consent is asked for. Enter it below or set a privacy policy page under Settings → Privacy.', 'wp-simplecmp') . '</p></div>';
+        }
+
         echo '<form method="post">';
         wp_nonce_field('simplecmp_settings_save');
         echo '<table class="form-table">';
 
         self::field('enabled', __('Enable SimpleCMP', 'wp-simplecmp'), 'checkbox', $active);
         self::field('storage_name', __('Storage Name', 'wp-simplecmp'), 'text', $active, 'simplecmp-default');
+        self::field('cookie_expires_after_days', __('Consent cookie lifetime (days)', 'wp-simplecmp'), 'number', $active, '120');
         self::field('privacy_policy_url', __('Privacy Policy URL', 'wp-simplecmp'), 'url', $active);
         self::field('imprint_url', __('Imprint URL', 'wp-simplecmp'), 'url', $active);
         self::field('floating_trigger_label', __('Floating Trigger Label', 'wp-simplecmp'), 'text', $active);
@@ -116,6 +145,10 @@ class SettingsPage
         switch ($type) {
             case 'checkbox':
                 echo '<input type="checkbox" name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" value="1"' . checked($value, '1', false) . '>';
+                break;
+            case 'number':
+                echo '<input type="number" min="1" max="395" name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" value="' . esc_attr((string) $value) . '" class="small-text">';
+                echo ' <span class="description">' . esc_html__('How long a decision is remembered. 120 days is common; more than 13 months is not recommended by EU supervisory authorities.', 'wp-simplecmp') . '</span>';
                 break;
             case 'text':
             case 'url':
