@@ -26,6 +26,7 @@ class Activator
             vendor_partner text,
             vendor_description text,
             purposes longtext,
+            required tinyint(1) NOT NULL DEFAULT 0,
             privacy_policy_url varchar(500) DEFAULT NULL,
             description longtext,
             retention longtext,
@@ -201,6 +202,8 @@ class Activator
         ", $charsetCollate);
 
         add_option('wp_simplecmp_version', WP_SIMPLECMP_VERSION);
+        // Fresh tables already have the current schema; existing ones are
+        // brought up to date by Upgrader::maybeUpgrade().
 
         // Generate bridge secret if not configured and not in env
         if (!get_option('simplecmp_bridge_secret') && !defined('SIMPLECMP_BRIDGE_SECRET')) {

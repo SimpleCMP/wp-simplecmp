@@ -31,6 +31,7 @@ class Plugin
 
     public function boot(): void
     {
+        add_action('plugins_loaded', [Upgrader::class, 'maybeUpgrade']);
         add_action('init', [$this, 'initPlugin']);
         add_action('admin_menu', [Menu::class, 'register']);
         add_action('admin_enqueue_scripts', [\SimpleCMP\WpSimpleCmp\Admin\Assets::class, 'enqueue']);
@@ -47,7 +48,9 @@ class Plugin
         add_filter('wp_headers', [CspHeaders::class, 'extend']);
         add_action('rest_api_init', [ApiRouter::class, 'register']);
 
-        load_plugin_textdomain('wp-simplecmp', false, dirname(plugin_basename(WP_SIMPLECMP_FILE)) . '/languages');
+        add_action('init', static function (): void {
+            load_plugin_textdomain('wp-simplecmp', false, dirname(plugin_basename(WP_SIMPLECMP_FILE)) . '/languages');
+        }, 0);
 
         if (\defined('WP_CLI') && \WP_CLI) {
             Commands::register();

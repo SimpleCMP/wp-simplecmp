@@ -81,7 +81,7 @@ class Rewriter
             $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
             if (!$resolution) continue;
 
-            $el->setAttribute('data-name', $resolution['name']);
+            $el->setAttribute('data-name', $resolution['service_id']);
             $el->setAttribute('data-src', $src);
             $el->setAttribute('data-blocked-source', $host);
             $el->setAttribute('type', 'text/plain');
@@ -98,7 +98,7 @@ class Rewriter
             $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
             if (!$resolution) continue;
 
-            $el->setAttribute('data-name', $resolution['name']);
+            $el->setAttribute('data-name', $resolution['service_id']);
             $el->setAttribute('data-src', $src);
             $el->setAttribute('data-blocked-source', $host);
             $el->setAttribute('src', 'about:blank');
@@ -131,7 +131,7 @@ class Rewriter
                 $resolution = self::resolveService($host, self::urlPath($href), $registryServices);
                 if (!$resolution) continue;
 
-                $el->setAttribute('data-name', $resolution['name']);
+                $el->setAttribute('data-name', $resolution['service_id']);
                 $el->setAttribute('data-href', $href);
                 $el->setAttribute('data-blocked-source', $host);
                 $el->removeAttribute('href');

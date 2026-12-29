@@ -104,15 +104,28 @@ class Assets
         $site = 'default';
         $currentLang = substr(get_locale(), 0, 2);
 
+        $cookieDays = (int) $resolver->get('simplecmp_cookie_expires_after_days', 120);
+        $cookieDays = $cookieDays > 0 ? min($cookieDays, 395) : 120;
         $config = [
-            'enabled' => (bool) $resolver->get('simplecmp_enabled', false),
-            'storageName' => $resolver->get('simplecmp_storage_name', 'simplecmp-default'),
-            'privacyPolicyUrl' => $resolver->get('simplecmp_privacy_policy_url', ''),
-            'imprintUrl' => $resolver->get('simplecmp_imprint_url', ''),
+            'storageName' => $resolver->get('simplecmp_storage_name', 'simplecmp-default') ?: 'simplecmp-default',
+            'cookieExpiresAfterDays' => $cookieDays,
             'respectGPC' => (bool) $resolver->get('simplecmp_respect_gpc', false),
             'regimeDefault' => $resolver->get('simplecmp_regime_default', 'opt-in'),
             'hideDeclineAll' => (bool) $resolver->get('simplecmp_hide_decline_all', false),
         ];
+        // The bundle reads `privacyPolicy` / `imprint` (string or per-language
+        // map); `privacyPolicyUrl` / `imprintUrl` are only translation keys.
+        $privacy = trim((string) $resolver->get('simplecmp_privacy_policy_url', ''));
+        if ($privacy === '' && function_exists('get_privacy_policy_url')) {
+            $privacy = (string) get_privacy_policy_url();
+        }
+        if ($privacy !== '') {
+            $config['privacyPolicy'] = $privacy;
+        }
+        $imprint = trim((string) $resolver->get('simplecmp_imprint_url', ''));
+        if ($imprint !== '') {
+            $config['imprint'] = $imprint;
+        }
 
         $triggerLabel = trim((string) $resolver->get('simplecmp_floating_trigger_label', ''));
         if ($triggerLabel !== '') {
@@ -173,26 +186,16 @@ class Assets
             }
         }
 
-        // Services array
-        $services = $serviceRepo->findAll();
-        $config['services'] = array_map(function ($s) {
-            return [
-                'service_id' => $s->service_id,
-                'name' => $s->name,
-                'purposes' => json_decode($s->purposes ?? '[]', true),
-                'privacyPolicyUrl' => $s->privacy_policy_url,
-                'description' => $s->description,
-                'cookies' => json_decode($s->cookies ?? '[]', true),
-                'origins' => json_decode($s->origins ?? '[]', true),
-                'i18n' => json_decode($s->i18n ?? '{}', true),
-                'placeholder' => [
-                    'title' => $s->placeholder_title,
-                    'description' => $s->placeholder_description,
-                ],
-                'placeholderTitle' => $s->placeholder_title,
-                'placeholderDescription' => $s->placeholder_description,
-            ];
-        }, $services);
+        // Services: name = service id (the consent key), texts as translations.
+        [$services, $serviceTranslations] = RuntimeServices::build($serviceRepo->findAll());
+        [$services, $serviceTranslations] = RuntimeServices::withConsentCookie(
+            $services,
+            $serviceTranslations,
+            (string) $config['storageName'],
+            $cookieDays
+        );
+        $config['services'] = $services;
+        $config['translations'] = $serviceTranslations;
 
         // Theme Designer. The bundle's `theme` is the name of a framework
         // adapter, not the token set; the informal register ("Du") is a
@@ -213,10 +216,15 @@ class Assets
 
         // Translation overrides
         $overrides = $overrideRepo->getOverrides($site);
-        if ($overrides) {
-            $config['translations'] = [
-                $currentLang => json_decode($overrides, true),
-            ];
+        $overrides = $overrides ? json_decode($overrides, true) : null;
+        if (is_array($overrides)) {
+            $config['translations'][$currentLang] = array_replace_recursive(
+                $config['translations'][$currentLang] ?? [],
+                $overrides
+            );
+        }
+        if ($config['translations'] === []) {
+            unset($config['translations']);
         }
 
         return $config;
@@ -260,14 +268,6 @@ class Assets
         $trackerRepo = new ManagedTrackerRepository($wpdb);
         $registry = new TrackerRegistry();
 
-        // The engine identifies services by their init `name`, which is the
-        // registry's display name (the rewriter uses the same), so the gate
-        // must carry that name, not the service_id.
-        $namesById = [];
-        foreach ((new ServiceRepository($wpdb))->findAll() as $service) {
-            $namesById[(string) $service->service_id] = (string) $service->name;
-        }
-
         $entries = [];
         foreach ($trackerRepo->findBySite('default') as $tracker) {
             $provider = $registry->get((string) $tracker->tracker_type);
@@ -280,8 +280,8 @@ class Assets
                 'config' => json_decode($tracker->config ?? '{}', true) ?: [],
                 // Not in the registry: the banner cannot ask for it, so the
                 // loader stays blocked — never loads without consent.
-                'serviceName' => $namesById[$serviceId !== '' ? $serviceId : $provider->getDefaultServiceId()]
-                    ?? ($serviceId !== '' ? $serviceId : $provider->getDefaultServiceId()),
+                // The engine's consent key is the service id (RuntimeServices).
+                'serviceName' => $serviceId !== '' ? $serviceId : $provider->getDefaultServiceId(),
             ];
         }
         return $entries;

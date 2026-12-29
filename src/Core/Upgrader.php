@@ -1,0 +1,61 @@
+<?php
+
+namespace SimpleCMP\WpSimpleCmp\Core;
+
+/**
+ * Versioned schema migrations.
+ *
+ * The Activator creates tables with CREATE TABLE IF NOT EXISTS, which
+ * never changes an existing table. Each migration here runs once per
+ * site, in order, and records its number in `simplecmp_db_version`.
+ * Runs on every request until the site is current (cheap option read).
+ */
+final class Upgrader
+{
+    public const OPTION = 'simplecmp_db_version';
+
+    /** @return array<int, callable(\wpdb): void> */
+    private static function migrations(): array
+    {
+        return [
+            // 1: services.required — technically necessary, no toggle in the banner.
+            1 => static function (\wpdb $wpdb): void {
+                self::addColumn($wpdb, 'simplecmp_services', 'required', "tinyint(1) NOT NULL DEFAULT 0 AFTER `purposes`");
+            },
+        ];
+    }
+
+    public static function latest(): int
+    {
+        return max(array_keys(self::migrations()));
+    }
+
+    public static function maybeUpgrade(): void
+    {
+        global $wpdb;
+        $current = (int) get_option(self::OPTION, 0);
+        if ($current >= self::latest()) {
+            return;
+        }
+        // Tables missing (plugin files updated without activation): create first.
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->prefix . 'simplecmp_services')) === null) {
+            Activator::activate();
+        }
+        foreach (self::migrations() as $version => $migration) {
+            if ($version <= $current) {
+                continue;
+            }
+            $migration($wpdb);
+            update_option(self::OPTION, $version, true);
+        }
+    }
+
+    private static function addColumn(\wpdb $wpdb, string $table, string $column, string $definition): void
+    {
+        $table = $wpdb->prefix . $table;
+        $exists = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM `$table` LIKE %s", $column));
+        if ($exists === null) {
+            $wpdb->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+        }
+    }
+}
