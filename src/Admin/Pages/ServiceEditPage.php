@@ -63,7 +63,7 @@ final class ServiceEditPage
             ? admin_url('admin.php?page=simplecmp-services&action=new')
             : admin_url('admin.php?page=simplecmp-services&action=edit&id=' . (int) $service->id);
 
-        echo '<h2>' . esc_html($isNew ? __('Add service', 'wp-simplecmp') : sprintf(__('Edit "%s"', 'wp-simplecmp'), $values['name'])) . '</h2>';
+        echo '<h2>' . esc_html($isNew ? /* translators: %s: service name */ __('Add service', 'wp-simplecmp') : sprintf(__('Edit "%s"', 'wp-simplecmp'), $values['name'])) . '</h2>';
         if (!$isNew && !empty($service->library_adopted_at)) {
             echo '<p class="description">' . esc_html__('Adopted from the library. Changes here are kept; "Apply library update" on the services list only refreshes matching rules and vendor data.', 'wp-simplecmp') . '</p>';
         }
@@ -147,7 +147,7 @@ final class ServiceEditPage
             }
             $clean = esc_url_raw($value, ['http', 'https']);
             if ($clean === '') {
-                $errors[] = sprintf(__('"%s" is not a valid URL.', 'wp-simplecmp'), $value);
+                $errors[] = sprintf(/* translators: %s: the URL as entered */ __('"%s" is not a valid URL.', 'wp-simplecmp'), $value);
             }
             return $clean;
         };
@@ -176,7 +176,7 @@ final class ServiceEditPage
             if (preg_match(self::ID_PATTERN, $values['service_id']) !== 1) {
                 $errors[] = __('Service ID: lowercase letters, digits, "-", "_" and "." only.', 'wp-simplecmp');
             } elseif ($repo->findByServiceId($values['service_id'])) {
-                $errors[] = sprintf(__('A service with the ID "%s" already exists.', 'wp-simplecmp'), $values['service_id']);
+                $errors[] = sprintf(/* translators: %s: service ID */ __('A service with the ID "%s" already exists.', 'wp-simplecmp'), $values['service_id']);
             }
         }
         if ($values['purposes'] === []) {
@@ -184,13 +184,13 @@ final class ServiceEditPage
         }
         foreach ($values['origins'] as $origin) {
             if (preg_match(self::ORIGIN_PATTERN, $origin) !== 1) {
-                $errors[] = sprintf(__('Origin "%s" is not a host (e.g. www.example.com, *.example.com or host/path/).', 'wp-simplecmp'), $origin);
+                $errors[] = sprintf(/* translators: %s: the origin as entered */ __('Origin "%s" is not a host (e.g. www.example.com, *.example.com or host/path/).', 'wp-simplecmp'), $origin);
             }
         }
         foreach ($values['cookies'] as $cookie) {
             $isRegex = strlen($cookie) >= 2 && $cookie[0] === '/' && $cookie[-1] === '/';
             if ($isRegex ? @preg_match('/' . substr($cookie, 1, -1) . '/', '') === false : preg_match('/[\s;,=]/', $cookie) === 1) {
-                $errors[] = sprintf(__('Cookie "%s" is neither a cookie name nor a valid /regular expression/.', 'wp-simplecmp'), $cookie);
+                $errors[] = sprintf(/* translators: %s: the cookie as entered */ __('Cookie "%s" is neither a cookie name nor a valid /regular expression/.', 'wp-simplecmp'), $cookie);
             }
         }
 

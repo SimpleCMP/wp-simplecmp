@@ -190,7 +190,7 @@ class TrackerSetupPage
             } else {
                 $value = strtoupper($value); // IDs are case-insensitive, stored as shown by the vendor
                 if (preg_match($pattern, $value) !== 1) {
-                    $errors[] = sprintf(__('"%1$s" is not a valid %2$s.', 'wp-simplecmp'), $value, $field);
+                    $errors[] = sprintf(/* translators: 1: the value as entered, 2: field name */ __('"%1$s" is not a valid %2$s.', 'wp-simplecmp'), $value, $field);
                 }
             }
             $config[$field] = $value;
@@ -219,7 +219,7 @@ class TrackerSetupPage
             return '';
         }
         if ((new ServiceCurator())->adoptFromLibrary($serviceId)) {
-            return sprintf(__('Service "%s" was adopted from the library.', 'wp-simplecmp'), $serviceId);
+            return sprintf(/* translators: %s: service ID */ __('Service "%s" was adopted from the library.', 'wp-simplecmp'), $serviceId);
         }
         $data = $provider->buildServiceData($config);
         $host = wp_parse_url((string) $provider->getLoaderUrl($config), PHP_URL_HOST);
@@ -233,6 +233,6 @@ class TrackerSetupPage
             'vendor_country' => $data['vendor_country'] ?? null,
             'placeholder_title' => (string) ($data['name'] ?? $serviceId),
         ]);
-        return sprintf(__('Service "%s" was created; review its details under Services.', 'wp-simplecmp'), $serviceId);
+        return sprintf(/* translators: %s: service ID */ __('Service "%s" was created; review its details under Services.', 'wp-simplecmp'), $serviceId);
     }
 }

@@ -25,7 +25,7 @@ final class DiscoverPage
         }
 
         echo '<p><button type="button" class="button button-primary" id="simplecmp-discover-start">'
-            . esc_html(sprintf(_n('Scan %d page', 'Scan %d pages', count($urls), 'wp-simplecmp'), count($urls))) . '</button> ';
+            . esc_html(sprintf(/* translators: %d: number of pages */ _n('Scan %d page', 'Scan %d pages', count($urls), 'wp-simplecmp'), count($urls))) . '</button> ';
         echo '<button type="button" class="button" id="simplecmp-discover-stop" disabled>' . esc_html__('Stop', 'wp-simplecmp') . '</button> ';
         echo '<span id="simplecmp-discover-status" aria-live="polite"></span></p>';
         echo '<progress id="simplecmp-discover-progress" max="' . count($urls) . '" value="0" style="width:100%;max-width:40rem"></progress>';
@@ -43,9 +43,9 @@ final class DiscoverPage
             'urls' => $urls,
             'param' => Discover::PARAM,
             'dwellMs' => 4000,
-            'running' => __('Scanning %1$d of %2$d …', 'wp-simplecmp'),
-            'done' => __('Done: %d pages scanned. The new detections are listed under Detections.', 'wp-simplecmp'),
-            'stopped' => __('Stopped after %d pages.', 'wp-simplecmp'),
+            'running' => /* translators: 1: current page number, 2: total number of pages */ __('Scanning %1$d of %2$d …', 'wp-simplecmp'),
+            'done' => /* translators: %d: number of pages */ __('Done: %d pages scanned. The new detections are listed under Detections.', 'wp-simplecmp'),
+            'stopped' => /* translators: %d: number of pages */ __('Stopped after %d pages.', 'wp-simplecmp'),
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
 
         echo '<script>(function(){'

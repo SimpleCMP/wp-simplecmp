@@ -20,7 +20,7 @@ class LibraryPage
             $serviceId = sanitize_text_field($_GET['service_id'] ?? '');
             if ($action === 'adopt' && $serviceId) {
                 $curator->adoptFromLibrary($serviceId);
-                echo '<div class="notice notice-success"><p>' . sprintf(esc_html__('Service "%s" adopted.', 'wp-simplecmp'), esc_html($serviceId)) . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . sprintf(/* translators: %s: service ID */ esc_html__('Service "%s" adopted.', 'wp-simplecmp'), esc_html($serviceId)) . '</p></div>';
             }
         }
 
@@ -54,7 +54,7 @@ class LibraryPage
         echo '<div class="wrap">';
         echo '<h1 class="wp-heading-inline">' . esc_html__('Service Library', 'wp-simplecmp') . '</h1>';
         echo '<span class="simplecmp-library-meta">';
-        echo sprintf(__('%d services bundled', 'wp-simplecmp'), $library->fileCount());
+        echo esc_html(sprintf(/* translators: %s: number of services */ _n('%s service bundled', '%s services bundled', $library->fileCount(), 'wp-simplecmp'), number_format_i18n($library->fileCount())));
         echo '</span>';
         echo '<hr class="wp-header-end">';
 
@@ -115,7 +115,7 @@ class LibraryPage
         if ($totalPages > 1) {
             echo '<div class="tablenav">';
             echo '<div class="tablenav-pages">';
-            echo '<span class="displaying-num">' . sprintf(__('%d items', 'wp-simplecmp'), $total) . '</span>';
+            echo '<span class="displaying-num">' . esc_html(sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'wp-simplecmp'), number_format_i18n($total))) . '</span>';
             for ($i = 1; $i <= $totalPages; $i++) {
                 $cls = $i === $page ? 'current' : '';
                 echo '<a class="page-numbers ' . $cls . '" href="' . esc_url(admin_url("admin.php?page=simplecmp-library&paged={$i}&search=" . urlencode($search))) . '">' . $i . '</a>';

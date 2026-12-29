@@ -49,7 +49,7 @@ class AuskunftPage
             echo '<h2>' . esc_html__('Results', 'wp-simplecmp') . '</h2>';
             echo '<p>' . esc_html__('Visitor Hash:', 'wp-simplecmp') . ' <code>' . esc_html($results['visitor_hash']) . '</code></p>';
 
-            echo '<h3>' . sprintf(esc_html__('Decisions (%d)', 'wp-simplecmp'), count($results['decisions'])) . '</h3>';
+            echo '<h3>' . sprintf(/* translators: %d: number of consent decisions */ esc_html__('Decisions (%d)', 'wp-simplecmp'), count($results['decisions'])) . '</h3>';
             if (empty($results['decisions'])) {
                 echo '<p>' . esc_html__('No decisions found for this visitor on this site.', 'wp-simplecmp') . '</p>';
             } else {
@@ -71,7 +71,7 @@ class AuskunftPage
                 echo '</tbody></table>';
             }
 
-            echo '<h3>' . sprintf(esc_html__('Referenced Snapshots (%d)', 'wp-simplecmp'), count($results['snapshots'])) . '</h3>';
+            echo '<h3>' . sprintf(/* translators: %d: number of configuration snapshots */ esc_html__('Referenced Snapshots (%d)', 'wp-simplecmp'), count($results['snapshots'])) . '</h3>';
             foreach ($results['snapshots'] as $snap) {
                 $canonical = json_decode($snap->canonical_json, true);
                 echo '<details>';

@@ -83,7 +83,7 @@ class DetectionsPage
         // Pagination
         if ($totalPages > 1) {
             echo '<div class="tablenav-pages">';
-            echo '<span class="displaying-num">' . sprintf(__('%d items', 'wp-simplecmp'), $total) . '</span>';
+            echo '<span class="displaying-num">' . sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'wp-simplecmp'), number_format_i18n($total)) . '</span>';
             for ($i = 1; $i <= $totalPages; $i++) {
                 $cls = $i === $page ? 'current' : '';
                 echo '<a class="page-numbers ' . $cls . '" href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$filter}&paged={$i}")) . '">' . $i . '</a>';

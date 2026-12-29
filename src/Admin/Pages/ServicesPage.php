@@ -42,7 +42,7 @@ class ServicesPage
                         $count++;
                     }
                 }
-                echo '<div class="notice notice-success"><p>' . esc_html(sprintf(_n('Library update applied to %d service.', 'Library update applied to %d services.', $count, 'wp-simplecmp'), $count)) . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . esc_html(sprintf(/* translators: %d: number of services */ _n('Library update applied to %d service.', 'Library update applied to %d services.', $count, 'wp-simplecmp'), $count)) . '</p></div>';
             }
         }
 
@@ -62,7 +62,7 @@ class ServicesPage
 
         if ($changes !== []) {
             echo '<div class="notice notice-info inline"><p>'
-                . esc_html(sprintf(_n('The bundled library has newer data for %d adopted service (matching rules or vendor information).', 'The bundled library has newer data for %d adopted services (matching rules or vendor information).', count($changes), 'wp-simplecmp'), count($changes)))
+                . esc_html(sprintf(/* translators: %d: number of services */ _n('The bundled library has newer data for %d adopted service (matching rules or vendor information).', 'The bundled library has newer data for %d adopted services (matching rules or vendor information).', count($changes), 'wp-simplecmp'), count($changes)))
                 . ' <a class="button button-small" href="' . esc_url(wp_nonce_url(admin_url('admin.php?page=simplecmp-services&action=library_update_all'), 'simplecmp_service_action')) . '">' . esc_html__('Apply all', 'wp-simplecmp') . '</a></p></div>';
         }
 

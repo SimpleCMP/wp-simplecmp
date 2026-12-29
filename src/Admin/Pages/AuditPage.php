@@ -98,7 +98,7 @@ class AuditPage
         $prevCanonical = $previous ? json_decode($previous->canonical_json, true) : null;
 
         echo '<p><a href="' . esc_url(admin_url('admin.php?page=simplecmp-audit')) . '">&larr; ' . esc_html__('Back to list', 'wp-simplecmp') . '</a></p>';
-        echo '<h2>' . sprintf(esc_html__('Snapshot #%d — %s', 'wp-simplecmp'), (int) $current->id, esc_html($current->created_at)) . '</h2>';
+        echo '<h2>' . sprintf(/* translators: 1: snapshot number, 2: creation date */ esc_html__('Snapshot #%1$d — %2$s', 'wp-simplecmp'), (int) $current->id, esc_html($current->created_at)) . '</h2>';
         echo '<p>' . esc_html__('Version Hash:', 'wp-simplecmp') . ' <code>' . esc_html($current->version_hash) . '</code></p>';
         echo '<p>' . esc_html__('Trigger:', 'wp-simplecmp') . ' ' . esc_html($current->trigger_event) . '</p>';
 
