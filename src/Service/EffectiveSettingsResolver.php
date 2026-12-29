@@ -21,6 +21,8 @@ class EffectiveSettingsResolver
         'simplecmp_universal_blocking_enabled',
         'simplecmp_universal_blocking_block_stylesheets',
         'simplecmp_universal_blocking_allowlist',
+        'simplecmp_consent_log_enabled',
+        'simplecmp_cms_bridge_enabled',
         'simplecmp_trackers',
     ];
 

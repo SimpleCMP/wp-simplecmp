@@ -32,7 +32,8 @@ SimpleCMP shows a consent banner and makes sure third-party content only loads a
 
 = Proof of consent =
 
-* Consent log with the visitor's decision per service, tied to a snapshot of the configuration that was live at the time (Art. 7(1) GDPR).
+* Consent log with the visitor's decision per service, tied to a snapshot of the configuration that was live at the time (Art. 7(1) GDPR). On by default; the visitor ID is stored only as a keyed hash.
+* Optional: visitors' browsers report unknown cookies and third-party requests to *Detections* (off by default; cookie names and URLs without query string, no personal data).
 * Append-only configuration snapshots with diff view.
 * Art. 15 lookup of a visitor's stored decisions by consent ID.
 * Retention and export via WP-CLI.

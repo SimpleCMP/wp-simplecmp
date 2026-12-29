@@ -151,7 +151,12 @@ class Assets
 
         // CMS bridge config. Only with a bridge secret: without it the
         // receiver refuses every POST, so the bridge would fail silently.
+        // An explicit URL (WP-CLI option) wins; the settings switch uses
+        // this site's own webhook.
         $bridgeUrl = $resolver->get('simplecmp_cms_bridge_url', '');
+        if (!$bridgeUrl && $resolver->get('simplecmp_cms_bridge_enabled', false)) {
+            $bridgeUrl = rest_url('simplecmp/webhook');
+        }
         // Discover sweep (admin only): report to this site's own webhook
         // even when no bridge is configured for visitors.
         if (!$bridgeUrl && Discover::active()) {
@@ -178,6 +183,9 @@ class Assets
         // Consent log: every decision is POSTed with the hash of the banner
         // configuration it was made on. Same source-bound token as the bridge.
         $consentLogUrl = $resolver->get('simplecmp_consent_log_url', '');
+        if (!$consentLogUrl && $resolver->get('simplecmp_consent_log_enabled', false)) {
+            $consentLogUrl = rest_url('simplecmp/v1/consent-log');
+        }
         if ($consentLogUrl && (new BridgeSecretProvider())->hasSecret()) {
             $source = self::bridgeSource((string) $config['storageName']);
             $nonce = (new BridgeNonceService())->issue($source);

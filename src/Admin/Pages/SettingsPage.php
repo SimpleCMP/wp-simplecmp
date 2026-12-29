@@ -23,6 +23,8 @@ class SettingsPage
         'regime_default' => 'select',
         'hide_decline_all' => 'checkbox',
         'universal_blocking_enabled' => 'checkbox',
+        'consent_log_enabled' => 'checkbox',
+        'cms_bridge_enabled' => 'checkbox',
         'universal_blocking_block_stylesheets' => 'checkbox',
         'universal_blocking_allowlist' => 'textarea',
     ];
@@ -106,6 +108,8 @@ class SettingsPage
         self::field('hide_decline_all', __('Hide "Decline All"', 'simplecmp'), 'checkbox', $active);
         self::field('universal_blocking_enabled', __('Universal Blocking', 'simplecmp'), 'checkbox', $active);
         self::field('universal_blocking_block_stylesheets', __('Block Third-Party Stylesheets', 'simplecmp'), 'checkbox', $active);
+        self::field('consent_log_enabled', __('Record consent decisions (consent log, proof under Art. 7(1) GDPR)', 'simplecmp'), 'checkbox', $active);
+        self::field('cms_bridge_enabled', __('Report unknown cookies and third-party requests seen in visitors\' browsers to Detections', 'simplecmp'), 'checkbox', $active);
         self::field('universal_blocking_allowlist', __('Universal Blocking Allowlist', 'simplecmp'), 'textarea', $active, '', null, __('one host per line, e.g. cdn.example.com', 'simplecmp'));
 
         echo '</table>';

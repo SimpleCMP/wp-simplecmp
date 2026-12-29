@@ -210,6 +210,8 @@ class Activator
         // show a banner while everything still loads.
         add_option('simplecmp_universal_blocking_enabled', '1');
         add_option('simplecmp_regime_default', 'opt-in');
+        // The consent log is the proof of consent the readme promises.
+        add_option('simplecmp_consent_log_enabled', '1');
 
         // Generate bridge secret if not configured and not in env
         if (!get_option('simplecmp_bridge_secret') && !defined('SIMPLECMP_BRIDGE_SECRET')) {
