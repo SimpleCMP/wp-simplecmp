@@ -23,9 +23,14 @@ class SettingsPage
             foreach ($editorKeys as $key) {
                 $shortKey = str_replace('simplecmp_', '', $key);
                 $value = $_POST[$shortKey] ?? null;
-                if ($value !== null && $value !== '') {
-                    $active[$key] = sanitize_text_field($value);
+                if ($value === null || $value === '') {
+                    continue;
                 }
+                // The allowlist is one host per line; sanitize_text_field()
+                // would join the lines into a single unusable entry.
+                $active[$key] = $key === 'simplecmp_universal_blocking_allowlist'
+                    ? implode("\n", array_filter(array_map('trim', explode("\n", sanitize_textarea_field(wp_unslash($value))))))
+                    : sanitize_text_field(wp_unslash($value));
             }
 
             $userId = get_current_user_id();
@@ -58,7 +63,7 @@ class SettingsPage
         self::field('hide_decline_all', __('Hide "Decline All"', 'wp-simplecmp'), 'checkbox', $active);
         self::field('universal_blocking_enabled', __('Universal Blocking', 'wp-simplecmp'), 'checkbox', $active);
         self::field('universal_blocking_block_stylesheets', __('Block Third-Party Stylesheets', 'wp-simplecmp'), 'checkbox', $active);
-        self::field('universal_blocking_allowlist', __('Universal Blocking Allowlist', 'wp-simplecmp'), 'textarea', $active, 'one host per line, e.g. cdn.example.com');
+        self::field('universal_blocking_allowlist', __('Universal Blocking Allowlist', 'wp-simplecmp'), 'textarea', $active, '', null, __('one host per line, e.g. cdn.example.com', 'wp-simplecmp'));
 
         echo '</table>';
         submit_button(__('Save Settings', 'wp-simplecmp'));
@@ -85,7 +90,7 @@ class SettingsPage
         echo '</div>';
     }
 
-    private static function field(string $key, string $label, string $type, array $active, string $default = '', ?array $options = null): void
+    private static function field(string $key, string $label, string $type, array $active, ?string $default = '', ?array $options = null, string $placeholder = ''): void
     {
         $optionKey = 'simplecmp_' . $key;
         $value = $active[$optionKey] ?? get_option($optionKey, $default);
@@ -101,11 +106,11 @@ class SettingsPage
                 echo '<input type="' . esc_attr($type) . '" name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" value="' . esc_attr($value) . '" class="regular-text">';
                 break;
             case 'textarea':
-                echo '<textarea name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" rows="4" class="large-text">' . esc_textarea($value) . '</textarea>';
+                echo '<textarea name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" rows="4" class="large-text" placeholder="' . esc_attr($placeholder) . '">' . esc_textarea((string) $value) . '</textarea>';
                 break;
             case 'select':
                 echo '<select name="' . esc_attr($key) . '" id="' . esc_attr($key) . '">';
-                foreach ($options as $optKey => $optLabel) {
+                foreach ($options ?? [] as $optKey => $optLabel) {
                     echo '<option value="' . esc_attr($optKey) . '"' . selected($value, $optKey, false) . '>' . esc_html($optLabel) . '</option>';
                 }
                 echo '</select>';
