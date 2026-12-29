@@ -4,7 +4,7 @@
  * Plugin URI: https://github.com/SimpleCMP
  * Description: Open-source consent manager with tracker auto-detection, service database, CMS-bridge webhook, and DSGVO-compliant audit trail.
  * Version: 0.1.0
- * Requires at least: 6.0
+ * Requires at least: 6.3
  * Requires PHP: 8.1
  * Author: SimpleCMP
  * License: BSD-3-Clause

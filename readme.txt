@@ -1,0 +1,78 @@
+=== SimpleCMP – Consent Manager ===
+Contributors: simplecmp
+Tags: cookie consent, gdpr, dsgvo, consent mode, cookie banner
+Requires at least: 6.3
+Tested up to: 7.2
+Requires PHP: 8.1
+Stable tag: 0.1.0
+License: BSD-3-Clause
+License URI: https://opensource.org/licenses/BSD-3-Clause
+
+Open-source consent manager: blocks third-party content before consent, curated service library, Google Consent Mode v2 and an audit trail for GDPR proof.
+
+== Description ==
+
+SimpleCMP shows a consent banner and makes sure third-party content only loads after a visitor agreed to it. It is the WordPress version of the SimpleCMP consent manager for TYPO3 and uses the same open-source JavaScript bundle and service library.
+
+= Blocking before consent =
+
+* **Universal Blocking** rewrites third-party scripts, iframes, images and (optionally) stylesheets in the page HTML before it is sent. Nothing from a blocked host loads until the visitor consents.
+* Blocked embeds (YouTube, Vimeo, Google Maps, …) show a placeholder with the service description and a button to load them.
+* An allowlist keeps your own CDNs untouched.
+
+= Service library and detection =
+
+* 366 service definitions from the open SimpleCMP services library: vendor, country, purposes, cookies and origins.
+* The banner reports the cookies, scripts and requests it sees on your pages. The *Detections* page sorts them into curated, recognised (known to the library), unknown and dismissed, so you can adopt what is really used.
+
+= Trackers and Google Consent Mode =
+
+* Built-in setup for Google Analytics 4, Google Tag Manager, Matomo, Meta Pixel and Microsoft UET. The tags are released by the consent engine, not by the page.
+* Google Consent Mode v2 signals (`default: denied`, `update` after consent) for Google, Meta and Microsoft UET.
+
+= Proof of consent =
+
+* Consent log with the visitor's decision per service, tied to a snapshot of the configuration that was live at the time (Art. 7(1) GDPR).
+* Append-only configuration snapshots with diff view.
+* Art. 15 lookup of a visitor's stored decisions by consent ID.
+* Retention and export via WP-CLI.
+
+= Design =
+
+* Adapters for Bootstrap 5, Tailwind 4, Bulma and Pico, or the built-in look.
+* Brand and surface colour, banner position (corners, edges, centre, full-width bar), formal or informal German.
+* The designer warns when button text would fall below WCAG AA contrast.
+
+== Installation ==
+
+1. Install the plugin via *Plugins → Add New* or upload the zip.
+2. Activate it.
+3. Open **SimpleCMP → Settings**, enter the URLs of your privacy policy and imprint and enable SimpleCMP.
+4. Open **SimpleCMP → Library** and adopt the services your site uses, or adopt them from **SimpleCMP → Detections** after a few page views.
+5. Optional: configure analytics and marketing tags under **SimpleCMP → Tracker Setup** instead of pasting their snippets into the theme.
+
+== Frequently Asked Questions ==
+
+= An embed stays blocked after consent =
+
+The element is attributed to a service by its host (and path, e.g. `www.google.com/maps/`). If that service is not in your registry, the visitor cannot consent to it. Adopt it on the *Detections* or *Library* page.
+
+= Does the plugin contact external servers? =
+
+Not by default. See *External services* below.
+
+= What happens to my data when I delete the plugin? =
+
+Nothing, by default: the consent log is your proof of consent and is kept. To remove all tables and options, enable *Delete all SimpleCMP data when the plugin is deleted* under **SimpleCMP → Settings** first.
+
+== External services ==
+
+SimpleCMP itself does not call external servers. The consent banner, its translations and the service library are part of the plugin.
+
+* **Tracking tags you configure.** When you set up a tag under *Tracker Setup*, its loader is fetched from the vendor after the visitor consented: Google (googletagmanager.com; [privacy policy](https://policies.google.com/privacy)), Meta (connect.facebook.net; [privacy policy](https://www.facebook.com/privacy/policy/)), Microsoft (bat.bing.com; [privacy statement](https://privacy.microsoft.com/privacystatement)), or your own Matomo server.
+* **Optional library lookup.** Only if you set the option `simplecmp_library_upstream_url` (e.g. with `wp option update`), identifiers that the bundled library does not know — cookie names and resource URLs without query string — are sent to that server to classify them. No visitor data is sent.
+
+== Changelog ==
+
+= 0.1.0 =
+* First public release.

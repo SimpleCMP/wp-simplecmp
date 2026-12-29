@@ -12,31 +12,22 @@ WordPress port of the [t3-simplecmp](https://github.com/SimpleCMP/t3-simplecmp) 
 - **Universal Blocking** — Pre-consent HTML rewriting of third-party scripts, iframes, images, and stylesheets
 - **Click-to-Enable Placeholders** — Contextual notices on blocked embeds with "Show once" / "Always show"
 - **Service Registry** — Admin-curated services with vendor data, purposes, cookies, origins
-- **Library Browser** — Browse, search, and bulk-adopt from 366 library services
-- **Theme Designer** — Per-site banner colors, position, tone (Sie/Du), text overrides
+- **Library Browser** — Browse, search, and adopt from 366 library services
+- **Theme Designer** — CSS framework adapter, brand and surface colour, banner position, tone (Sie/Du)
 - **Tracker Setup** — GA4, GTM, Matomo, Meta Pixel, Microsoft UET with Consent Mode v2
 - **DSGVO Audit** — Append-only config snapshots, consent log, Art. 15 lookup, retention CLI
-- **Multisite** — One install can serve as central triage for multiple sites
 
 ## Requirements
 
-- WordPress 6.0+
+- WordPress 6.3+
 - PHP 8.1+
-- Composer
 
 ## Installation
 
-```bash
-composer require simplecmp/wp-simplecmp
-```
-
-Or manual:
-
-1. Upload to `/wp-content/plugins/wp-simplecmp/`
-2. Run `composer install --no-dev` in the plugin directory
-3. Activate the plugin
-4. Go to **SimpleCMP → Settings** and enable the plugin
-5. Go to **SimpleCMP → Library** and adopt services for the banner
+1. Upload the plugin folder to `/wp-content/plugins/wp-simplecmp/` (or install the zip via *Plugins → Add New → Upload*)
+2. Activate the plugin — Composer is not required (`composer install` only adds dev tools)
+3. Go to **SimpleCMP → Settings** and enable the plugin
+4. Go to **SimpleCMP → Library** and adopt services for the banner
 
 ## Configuration
 
@@ -88,8 +79,8 @@ wp simplecmp export-audit --site=default --format=json
 |---|---|
 | **Detections** | 4-state triage: Curated / Recognised / Unknown / Dismissed |
 | **Services** | Full registry index (Custom / From Library / Orphaned) |
-| **Library** | Browse 366 bundled services, bulk adopt/unadopt |
-| **Theme Designer** | CSS framework, colors, position, tone, text overrides |
+| **Library** | Browse 366 bundled services, adopt into the registry |
+| **Theme Designer** | CSS framework, colours, position, tone |
 | **Tracker Setup** | GA4, GTM, Matomo, Meta Pixel, Microsoft UET |
 | **Audit Trail** | Append-only snapshots with line-diff |
 | **DSGVO Auskunft** | Art. 15 visitor data lookup |
@@ -107,6 +98,9 @@ wp simplecmp export-audit --site=default --format=json
 
 ## Test Shortcodes
 
+Development only, not part of release archives. Enable with
+`define('WP_SIMPLECMP_TEST_SHORTCODES', true);` in `wp-config.php`.
+
 ```html
 [simplecmp_test type="youtube|vimeo|googlemaps|spotify"]
 [simplecmp_tracker type="ga4|facebook|hotjar"]
@@ -122,6 +116,13 @@ See the security audit summary in the repository. Key protections:
 - SQL whitelist for dynamic ORDER BY clauses
 - CSP header: **opt-in only** (disabled by default)
 - Rate limiting on webhook, consent-log, and bridge-nonce endpoints
+
+## Uninstall
+
+Deleting the plugin keeps all data by default — the consent log is your
+proof of consent (Art. 7(1) GDPR). To remove tables, options and
+transients as well, enable *Delete all SimpleCMP data when the plugin is
+deleted* under **SimpleCMP → Settings** before deleting.
 
 ## License
 
