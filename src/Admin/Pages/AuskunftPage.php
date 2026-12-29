@@ -18,18 +18,13 @@ class AuskunftPage
             if (empty($rawUuid)) {
                 $error = __('Visitor UUID is required.', 'wp-simplecmp');
             } else {
-                try {
-                    $service = new VisitorAuskunftService();
-                    $results = $service->query($site, $rawUuid);
-                } catch (\RuntimeException $e) {
-                    $error = __('Bridge secret not configured. Run wp simplecmp generate-bridge-secret.', 'wp-simplecmp');
-                }
+                $results = (new VisitorAuskunftService())->query($site, strtolower(trim($rawUuid)));
             }
         }
 
         echo '<div class="wrap">';
         echo '<h1>' . esc_html__('DSGVO Art. 15 — Auskunft', 'wp-simplecmp') . '</h1>';
-        echo '<p class="description">' . esc_html__('Admin-mediated visitor data lookup. The visitor provides their UUID from localStorage, the server pseudonymizes it with the bridge secret.', 'wp-simplecmp') . '</p>';
+        echo '<p class="description">' . esc_html__('Admin-mediated visitor data lookup. The visitor provides their UUID from localStorage, the server pseudonymizes it with the same key as the consent log.', 'wp-simplecmp') . '</p>';
 
         if ($error) {
             echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';

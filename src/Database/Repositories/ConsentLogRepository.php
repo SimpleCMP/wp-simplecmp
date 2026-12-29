@@ -80,4 +80,44 @@ class ConsentLogRepository extends AbstractRepository
             )
         );
     }
+
+    /** Rows of a site created before $timestamp (retention). */
+    public function countOlderThan(string $site, int $timestamp): int
+    {
+        return (int) $this->wpdb->get_var($this->wpdb->prepare(
+            "SELECT COUNT(*) FROM $this->table WHERE site = %s AND created_at < %s",
+            $site, wp_date('Y-m-d H:i:s', $timestamp)
+        ));
+    }
+
+    public function deleteOlderThanForSite(string $site, int $timestamp): int
+    {
+        return (int) $this->wpdb->query($this->wpdb->prepare(
+            "DELETE FROM $this->table WHERE site = %s AND created_at < %s",
+            $site, wp_date('Y-m-d H:i:s', $timestamp)
+        ));
+    }
+
+    /**
+     * Export rows: optional visitor hash and start date.
+     *
+     * @return list<object>
+     */
+    public function findForExport(string $site, ?string $visitorHash, ?int $since): array
+    {
+        $where = ['site = %s'];
+        $params = [$site];
+        if ($visitorHash !== null) {
+            $where[] = 'visitor_id_sha256 = %s';
+            $params[] = $visitorHash;
+        }
+        if ($since !== null) {
+            $where[] = 'created_at >= %s';
+            $params[] = wp_date('Y-m-d H:i:s', $since);
+        }
+        return $this->wpdb->get_results($this->wpdb->prepare(
+            "SELECT * FROM $this->table WHERE " . implode(' AND ', $where) . ' ORDER BY created_at ASC',
+            $params
+        )) ?: [];
+    }
 }

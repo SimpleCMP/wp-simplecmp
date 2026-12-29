@@ -53,6 +53,12 @@ Or add to `wp-config.php`:
 define('SIMPLECMP_BRIDGE_SECRET', 'your-64-char-hex-secret');
 ```
 
+The secret signs the bridge nonces of detections and consent-log entries
+and can be rotated at any time. Visitor UUIDs in the consent log are
+hashed with a separate key (option `simplecmp_visitor_hash_key`, created
+once and never rotated), so a new bridge secret does not make earlier
+decisions unfindable for an Art. 15 request.
+
 ## API Endpoints
 
 | Method | Endpoint | Purpose |

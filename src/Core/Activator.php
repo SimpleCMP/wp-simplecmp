@@ -2,7 +2,6 @@
 
 namespace SimpleCMP\WpSimpleCmp\Core;
 
-use SimpleCMP\WpSimpleCmp\Database\Schema;
 
 class Activator
 {

@@ -83,4 +83,33 @@ class ConfigSnapshotRepository extends AbstractRepository
             )
         );
     }
+
+    /**
+     * Snapshots of a site created before $timestamp that no consent-log row
+     * refers to, excluding the newest snapshot (the live configuration).
+     *
+     * @return list<int> ids
+     */
+    public function findExpendable(string $site, int $timestamp): array
+    {
+        $logs = $this->wpdb->prefix . 'simplecmp_consent_logs';
+        $ids = $this->wpdb->get_col($this->wpdb->prepare(
+            "SELECT s.id FROM $this->table s
+             WHERE s.site = %s AND s.created_at < %s
+               AND s.id <> (SELECT id FROM (SELECT id FROM $this->table WHERE site = %s ORDER BY created_at DESC, id DESC LIMIT 1) newest)
+               AND NOT EXISTS (SELECT 1 FROM $logs l WHERE l.site = s.site AND l.version_hash = s.version_hash)",
+            $site, wp_date('Y-m-d H:i:s', $timestamp), $site
+        ));
+        return array_map('intval', $ids ?: []);
+    }
+
+    /** @param list<int> $ids */
+    public function deleteIds(array $ids): int
+    {
+        if ($ids === []) {
+            return 0;
+        }
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        return (int) $this->wpdb->query($this->wpdb->prepare("DELETE FROM $this->table WHERE id IN ($placeholders)", $ids));
+    }
 }

@@ -22,6 +22,14 @@ final class Upgrader
             1 => static function (\wpdb $wpdb): void {
                 self::addColumn($wpdb, 'simplecmp_services', 'required', "tinyint(1) NOT NULL DEFAULT 0 AFTER `purposes`");
             },
+            // 2: own, never rotated key for visitor hashes, seeded with the
+            //    bridge secret that hashed the existing consent-log rows.
+            2 => static function (\wpdb $wpdb): void {
+                if ((string) get_option(\SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher::OPTION, '') === '') {
+                    $secret = (new \SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider())->get();
+                    add_option(\SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher::OPTION, $secret !== '' ? $secret : bin2hex(random_bytes(32)), '', false);
+                }
+            },
         ];
     }
 

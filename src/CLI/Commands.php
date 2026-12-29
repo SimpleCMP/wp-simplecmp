@@ -98,7 +98,7 @@ class Commands
      * [--dry-run]
      * : Count only, no actual deletion
      *
-     * --i-know-what-i-do
+     * [--i-know-what-i-do]
      * : Required safety flag
      *
      * [--allow-aggressive-retention]
@@ -135,30 +135,47 @@ class Commands
         }
 
         $cutoff = time() - ($keepDays * 86400);
+        $invokedBy = wp_get_current_user()->user_login ?: 'cli';
 
         global $wpdb;
         $retentionLogRepo = new AuditRetentionLogRepository($wpdb);
 
+        // Consent-log rows older than the cutoff. (This used to delete every
+        // row of the site, whatever --keep-days said.)
         if (in_array($target, ['consent-log', 'all'], true)) {
             $consentLogRepo = new ConsentLogRepository($wpdb);
             $count = $dryRun
-                ? $consentLogRepo->countBySite($site)
-                : $consentLogRepo->deleteBySite($site);
-
-            \WP_CLI::log(sprintf(
-                '%s: %d rows from consent_log (site=%s)',
-                $dryRun ? 'Would delete' : 'Deleted',
-                $count,
-                $site
-            ));
-
+                ? $consentLogRepo->countOlderThan($site, $cutoff)
+                : $consentLogRepo->deleteOlderThanForSite($site, $cutoff);
+            \WP_CLI::log(sprintf('%s: %d consent-log rows older than %d days (site=%s)', $dryRun ? 'Would delete' : 'Deleted', $count, $keepDays, $site));
             $retentionLogRepo->log([
                 'target_table' => 'consent_log',
                 'target_site' => $site,
-                'rows_deleted' => $count,
+                'rows_deleted' => $dryRun ? 0 : $count,
                 'keep_days' => $keepDays,
                 'oldest_kept_crdate' => $cutoff,
-                'invoked_by' => wp_get_current_user()->user_login,
+                'invoked_by' => $invokedBy,
+                'invocation_reason' => $reason,
+                'dry_run' => $dryRun ? 1 : 0,
+            ]);
+        }
+
+        // Snapshots older than the cutoff that no remaining consent-log row
+        // refers to; the newest snapshot (live configuration) always stays.
+        // Runs after the consent-log step, so --target=all frees snapshots
+        // whose last decisions were just removed.
+        if (in_array($target, ['config-snapshot', 'all'], true)) {
+            $snapshotRepo = new ConfigSnapshotRepository($wpdb);
+            $ids = $snapshotRepo->findExpendable($site, $cutoff);
+            $count = $dryRun ? count($ids) : $snapshotRepo->deleteIds($ids);
+            \WP_CLI::log(sprintf('%s: %d config snapshots older than %d days without consent-log references (site=%s)', $dryRun ? 'Would delete' : 'Deleted', $count, $keepDays, $site));
+            $retentionLogRepo->log([
+                'target_table' => 'config_snapshot',
+                'target_site' => $site,
+                'rows_deleted' => $dryRun ? 0 : $count,
+                'keep_days' => $keepDays,
+                'oldest_kept_crdate' => $cutoff,
+                'invoked_by' => $invokedBy,
                 'invocation_reason' => $reason,
                 'dry_run' => $dryRun ? 1 : 0,
             ]);
@@ -199,6 +216,7 @@ class Commands
     {
         $site = $assocArgs['site'] ?? '';
         $format = $assocArgs['format'] ?? 'json';
+        $output = null;
         $outputPath = $assocArgs['output'] ?? null;
 
         if (empty($site)) {
@@ -217,20 +235,63 @@ class Commands
             ],
         ];
 
-        if (!empty($assocArgs['snapshot'])) {
-            $hash = $assocArgs['snapshot'];
-            $snapshot = $snapshotRepo->find($site, $hash);
-            if ($snapshot) {
-                $export['snapshots'] = [[
-                    'id' => (int) $snapshot->id,
-                    'version_hash' => $snapshot->version_hash,
-                    'canonical' => json_decode($snapshot->canonical_json, true),
-                    'created_at' => $snapshot->created_at,
-                ]];
+        $since = null;
+        if (!empty($assocArgs['since'])) {
+            $since = strtotime((string) $assocArgs['since'] . ' 00:00:00');
+            if ($since === false) {
+                \WP_CLI::error('--since must be a date (Y-m-d)');
             }
         }
+        if (!in_array($format, ['json', 'csv'], true)) {
+            \WP_CLI::error('--format must be json or csv');
+        }
 
-        $output = json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        // Snapshots: one by hash, else all of the site.
+        $rows = !empty($assocArgs['snapshot'])
+            ? array_filter([$snapshotRepo->find($site, (string) $assocArgs['snapshot'])])
+            : $snapshotRepo->findBySite($site, 100000);
+        $export['snapshots'] = array_values(array_map(static fn ($s) => [
+            'id' => (int) $s->id,
+            'version_hash' => $s->version_hash,
+            'trigger' => $s->trigger_event,
+            'created_at' => $s->created_at,
+            'canonical' => json_decode($s->canonical_json, true),
+        ], $rows));
+
+        // Decisions: by visitor (Art. 15), by snapshot, and/or since a date.
+        $visitorHash = !empty($assocArgs['visitor']) ? (new \SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher())->hash(strtolower(trim((string) $assocArgs['visitor']))) : null;
+        $decisions = (new ConsentLogRepository($wpdb))->findForExport($site, $visitorHash, $since);
+        if (!empty($assocArgs['snapshot'])) {
+            $decisions = array_filter($decisions, static fn ($d) => $d->version_hash === $assocArgs['snapshot']);
+        }
+        $export['filter'] += array_filter([
+            'snapshot' => $assocArgs['snapshot'] ?? null,
+            'visitor' => $visitorHash !== null ? 'hashed' : null,
+            'since' => $assocArgs['since'] ?? null,
+        ]);
+        $export['decisions'] = array_values(array_map(static fn ($d) => [
+            'created_at' => $d->created_at,
+            'version_hash' => $d->version_hash,
+            'decision_type' => $d->decision_type,
+            'decisions' => json_decode($d->decisions_json, true),
+            'ua_family' => $d->ua_family,
+            'page_host' => $d->page_url_host,
+        ], $decisions));
+
+        if ($format === 'csv') {
+            $fh = fopen('php://temp', 'w+');
+            fputcsv($fh, ['created_at', 'version_hash', 'decision_type', 'service', 'granted', 'ua_family', 'page_host'], ',', '"', '');
+            foreach ($export['decisions'] as $d) {
+                foreach ((array) $d['decisions'] as $service => $granted) {
+                    fputcsv($fh, [$d['created_at'], $d['version_hash'], $d['decision_type'], $service, $granted ? '1' : '0', $d['ua_family'], $d['page_host']], ',', '"', '');
+                }
+            }
+            rewind($fh);
+            $output = (string) stream_get_contents($fh);
+            fclose($fh);
+        }
+
+        $output ??= json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         if ($outputPath) {
             file_put_contents($outputPath, $output);

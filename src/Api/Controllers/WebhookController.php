@@ -81,7 +81,7 @@ class WebhookController
     }
 
     /**
-     * One detection, cut to the column widths of Schema.php and stripped of
+     * One detection, cut to the column widths of the detections table (Core\Activator) and stripped of
      * visitor data. Null when the detection must not be stored at all.
      */
     /**
