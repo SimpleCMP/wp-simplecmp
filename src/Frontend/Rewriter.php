@@ -57,12 +57,16 @@ class Rewriter
         $serviceRepo = new ServiceRepository($wpdb);
         $registryServices = $serviceRepo->findAll();
 
+        [$masked, $rawTextBodies] = self::maskRawTextElements($buffer);
+
         $dom = new \DOMDocument();
         $internalErrors = libxml_use_internal_errors(true);
 
+        // Without an encoding hint libxml's HTML parser reads the buffer as
+        // ISO-8859-1 and every umlaut reaches the browser as mojibake.
         $doc = $dom->loadHTML(
-            '<!DOCTYPE html>' . $buffer,
-            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NOERROR
+            '<?xml encoding="utf-8"?>' . $masked,
+            LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_COMPACT
         );
         libxml_clear_errors();
         libxml_use_internal_errors($internalErrors);
@@ -136,13 +140,58 @@ class Rewriter
             }
         }
 
-        $result = $dom->saveHTML();
-        $result = preg_replace('#^<!DOCTYPE html>#i', '', $result);
+        // Strip our encoding hint. libxml >= 2.14 parses the PI as a bogus
+        // comment and serializes it as `<!--?xml …?-->`, so match both.
+        // Limit 1, not anchored: with an xml-PI of its own in the input,
+        // saveHTML emits the DOCTYPE first and our PI further in.
+        $result = (string) $dom->saveHTML();
+        $result = preg_replace('/<(?:\?xml encoding="utf-8"\?|!--\?xml encoding="utf-8"\?--)>\s*/', '', $result, 1) ?? $result;
+        $result = strtr($result, $rawTextBodies);
 
         $duration = (int) ((microtime(true) - $startTime) * 1000);
         @header("Server-Timing: rewriter;dur={$duration}", false);
 
         return $result;
+    }
+
+    /**
+     * Replace the body of every inline `<script>` and `<style>` with a
+     * placeholder token; rewrite() puts the bodies back verbatim.
+     *
+     * libxml's HTML4 parser (< 2.14) treats any "</" + letter inside
+     * <script> as a stray end tag and drops it, which breaks JSON-LD and
+     * script templates. saveHTML() serializes non-ASCII characters as
+     * entities, which a browser does not decode inside raw-text elements
+     * (icon-font glyphs in `content:"\f10d"`, umlauts in JS strings). The
+     * rewriter never touches either body, so both stay out of the parser's
+     * reach. Attributes stay in place, so `<script src>` gating still works.
+     *
+     * HTML comments are matched first and left alone, so a commented-out
+     * `<script>` cannot pair with the end tag of a real one.
+     *
+     * @return array{0: string, 1: array<string, string>}
+     */
+    private static function maskRawTextElements(string $html): array
+    {
+        $bodies = [];
+        $prefix = 'simplecmp-raw-text-' . bin2hex(random_bytes(8)) . '-';
+        $masked = preg_replace_callback(
+            '#<!--.*?-->|(<(script|style)\b[^>]*>)(.*?)(</\2\s*>)#is',
+            static function (array $m) use (&$bodies, $prefix): string {
+                if (!isset($m[3]) || $m[3] === '') {
+                    return $m[0];
+                }
+                $token = $prefix . count($bodies);
+                $bodies[$token] = $m[3];
+                return $m[1] . $token . $m[4];
+            },
+            $html
+        );
+        if ($masked === null) {
+            // PCRE limit on a huge page: parse unmasked rather than fail.
+            return [$html, []];
+        }
+        return [$masked, $bodies];
     }
 
     /**
