@@ -1,0 +1,8 @@
+/.git
+/.github
+/.gitignore
+/.gitattributes
+/.distignore
+/includes/test-shortcodes.php
+/composer.lock
+/README.md
