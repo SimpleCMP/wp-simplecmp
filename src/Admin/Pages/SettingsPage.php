@@ -38,6 +38,11 @@ class SettingsPage
             $saved = true;
         }
 
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && wp_verify_nonce($_POST['_wpnonce'] ?? '', 'simplecmp_uninstall_save')) {
+            update_option('simplecmp_delete_data_on_uninstall', ($_POST['delete_data_on_uninstall'] ?? '') === '1' ? '1' : '0', false);
+            $saved = true;
+        }
+
         $activeRow = $repo->findBySite($site);
         $active = $activeRow ? json_decode($activeRow->active_json, true) : [];
 
@@ -67,6 +72,17 @@ class SettingsPage
 
         echo '</table>';
         submit_button(__('Save Settings', 'wp-simplecmp'));
+        echo '</form>';
+
+        // Uninstall behaviour (read by uninstall.php)
+        echo '<h2>' . esc_html__('Uninstall', 'wp-simplecmp') . '</h2>';
+        echo '<form method="post">';
+        wp_nonce_field('simplecmp_uninstall_save');
+        echo '<p><label><input type="checkbox" name="delete_data_on_uninstall" value="1"'
+            . checked(get_option('simplecmp_delete_data_on_uninstall'), '1', false) . '> '
+            . esc_html__('Delete all SimpleCMP data when the plugin is deleted', 'wp-simplecmp') . '</label></p>';
+        echo '<p class="description">' . esc_html__('Off by default. The consent log is your proof of consent (Art. 7(1) GDPR); deleting it removes that proof for all past visitors. Export what you need first.', 'wp-simplecmp') . '</p>';
+        submit_button(__('Save', 'wp-simplecmp'), 'secondary');
         echo '</form>';
 
         // Generate bridge secret
