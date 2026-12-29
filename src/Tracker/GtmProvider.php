@@ -24,27 +24,15 @@ class GtmProvider implements TrackerProviderInterface
         ];
     }
 
-    public function getLoaderUrl(array $config): string
+    public function getLoaderUrl(array $config): ?string
     {
-        $containerId = $config['container_id'] ?? '';
-        return "https://www.googletagmanager.com/gtm.js?id={$containerId}";
+        return 'https://www.googletagmanager.com/gtm.js?id=' . rawurlencode((string) ($config['container_id'] ?? ''));
     }
 
     public function getBootstrapInlineScript(array $config): string
     {
-        $containerId = wp_json_encode($config['container_id'] ?? '');
-        return "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});})(window,document,'script','dataLayer',{$containerId});
-gtag('config', {$containerId});
-gtag('consent', 'default', {
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied',
-    'analytics_storage': 'denied',
-    'functionality_storage': 'granted',
-    'personalization_storage': 'denied',
-    'security_storage': 'granted',
-});";
+        return "window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': Date.now(), 'event': 'gtm.js'});";
     }
 
     public function wantsLoadGate(): bool
@@ -55,5 +43,10 @@ gtag('consent', 'default', {
     public function wantsConsentMode(): bool
     {
         return true;
+    }
+
+    public function getConsentVendor(): ?string
+    {
+        return 'google';
     }
 }

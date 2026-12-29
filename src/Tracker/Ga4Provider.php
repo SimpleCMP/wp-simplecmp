@@ -24,28 +24,18 @@ class Ga4Provider implements TrackerProviderInterface
         ];
     }
 
-    public function getLoaderUrl(array $config): string
+    public function getLoaderUrl(array $config): ?string
     {
-        $measurementId = $config['measurement_id'] ?? '';
-        return "https://www.googletagmanager.com/gtag/js?id={$measurementId}";
+        return 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode((string) ($config['measurement_id'] ?? ''));
     }
 
     public function getBootstrapInlineScript(array $config): string
     {
-        $measurementId = wp_json_encode($config['measurement_id'] ?? '');
+        $measurementId = wp_json_encode((string) ($config['measurement_id'] ?? ''));
         return "window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', {$measurementId});
-gtag('consent', 'default', {
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied',
-    'analytics_storage': 'denied',
-    'functionality_storage': 'granted',
-    'personalization_storage': 'denied',
-    'security_storage': 'granted',
-});";
+gtag('config', {$measurementId});";
     }
 
     public function wantsLoadGate(): bool
@@ -56,5 +46,10 @@ gtag('consent', 'default', {
     public function wantsConsentMode(): bool
     {
         return true;
+    }
+
+    public function getConsentVendor(): ?string
+    {
+        return 'google';
     }
 }

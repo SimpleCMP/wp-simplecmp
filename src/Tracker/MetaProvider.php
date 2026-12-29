@@ -24,25 +24,21 @@ class MetaProvider implements TrackerProviderInterface
         ];
     }
 
-    public function getLoaderUrl(array $config): string
+    public function getLoaderUrl(array $config): ?string
     {
-        $pixelId = $config['pixel_id'] ?? '';
-        return "https://connect.facebook.net/en_US/fbevents.js";
+        return 'https://connect.facebook.net/en_US/fbevents.js';
     }
 
     public function getBootstrapInlineScript(array $config): string
     {
-        $pixelId = wp_json_encode($config['pixel_id'] ?? '');
-        return "!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        // fbq queue stub without the self-inserting <script> of Meta's
+        // snippet: fbevents.js is emitted gated and drains the queue.
+        $pixelId = wp_json_encode((string) ($config['pixel_id'] ?? ''));
+        return "!function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window);
 fbq('init', {$pixelId});
-fbq('consent', 'revoke');";
+fbq('track', 'PageView');";
     }
 
     public function wantsLoadGate(): bool
@@ -53,5 +49,10 @@ fbq('consent', 'revoke');";
     public function wantsConsentMode(): bool
     {
         return true;
+    }
+
+    public function getConsentVendor(): ?string
+    {
+        return 'meta';
     }
 }

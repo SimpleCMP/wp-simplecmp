@@ -21,7 +21,21 @@ class Assets
             return;
         }
 
+        $trackers = self::collectTrackers();
         $initConfig = self::buildInitConfig($resolver);
+
+        // Consent Mode is emitted by the engine (default + update), for
+        // every vendor a managed tracker asks for.
+        $vendors = [];
+        foreach ($trackers as $entry) {
+            $vendor = $entry['provider']->wantsConsentMode() ? $entry['provider']->getConsentVendor() : null;
+            if ($vendor !== null && !in_array($vendor, $vendors, true)) {
+                $vendors[] = $vendor;
+            }
+        }
+        if ($vendors !== []) {
+            $initConfig['consentMode'] = ['vendors' => $vendors];
+        }
 
         $bundleUrl = WP_SIMPLECMP_URL . 'assets/js/frontend/simplecmp.global.js';
         $useSlim = $resolver->get('simplecmp_use_slim_bundle', false);
@@ -51,8 +65,11 @@ class Assets
             'after'
         );
 
-        // Inject tracker scripts
-        self::injectTrackers($resolver);
+        if ($trackers !== []) {
+            add_action('wp_footer', static function () use ($trackers) {
+                self::printTrackers($trackers);
+            }, 20);
+        }
     }
 
     private static function buildInitConfig(EffectiveSettingsResolver $resolver): array
@@ -135,46 +152,76 @@ class Assets
         return $config;
     }
 
-    private static function injectTrackers(EffectiveSettingsResolver $resolver): void
+    /**
+     * @return list<array{provider: \SimpleCMP\WpSimpleCmp\Tracker\TrackerProviderInterface, config: array, serviceName: string}>
+     */
+    private static function collectTrackers(): array
     {
         global $wpdb;
         $trackerRepo = new ManagedTrackerRepository($wpdb);
         $registry = new TrackerRegistry();
 
-        $site = 'default';
-        $trackers = $trackerRepo->findBySite($site);
+        // The engine identifies services by their init `name`, which is the
+        // registry's display name (the rewriter uses the same), so the gate
+        // must carry that name, not the service_id.
+        $namesById = [];
+        foreach ((new ServiceRepository($wpdb))->findAll() as $service) {
+            $namesById[(string) $service->service_id] = (string) $service->name;
+        }
 
-        foreach ($trackers as $tracker) {
-            $provider = $registry->get($tracker->tracker_type);
-            if (!$provider) continue;
+        $entries = [];
+        foreach ($trackerRepo->findBySite('default') as $tracker) {
+            $provider = $registry->get((string) $tracker->tracker_type);
+            if (!$provider) {
+                continue;
+            }
+            $serviceId = trim((string) ($tracker->service_id ?? ''));
+            $entries[] = [
+                'provider' => $provider,
+                'config' => json_decode($tracker->config ?? '{}', true) ?: [],
+                // Not in the registry: the banner cannot ask for it, so the
+                // loader stays blocked — never loads without consent.
+                'serviceName' => $namesById[$serviceId !== '' ? $serviceId : $provider->getDefaultServiceId()]
+                    ?? ($serviceId !== '' ? $serviceId : $provider->getDefaultServiceId()),
+            ];
+        }
+        return $entries;
+    }
 
-            $config = json_decode($tracker->config ?? '{}', true) ?: [];
+    /**
+     * Prints bootstrap + loader per managed tracker.
+     *
+     * A server-rendered `<script src>` is fetched by the parser before the
+     * engine can intervene, so a gated loader is emitted in the engine's
+     * gate shape instead: no `src`, `type="text/plain"`, URL in `data-src`,
+     * service in `data-name`. On consent the engine swaps in a live script.
+     * `data-no-placeholder` keeps the engine from rendering a contextual
+     * notice card for an invisible background script.
+     */
+    private static function printTrackers(array $trackers): void
+    {
+        foreach ($trackers as $entry) {
+            $provider = $entry['provider'];
+            $bootstrap = $provider->getBootstrapInlineScript($entry['config']);
+            if ($bootstrap !== '') {
+                wp_print_inline_script_tag($bootstrap, ['data-no-rewrite' => '1']);
+            }
 
+            $loaderUrl = $provider->getLoaderUrl($entry['config']);
+            if ($loaderUrl === null) {
+                continue;
+            }
             if ($provider->wantsLoadGate()) {
-                $loaderUrl = $provider->getLoaderUrl($config);
-                $handle = 'simplecmp-tracker-' . $tracker->tracker_type . '-' . $tracker->id;
-                $serviceId = $tracker->service_id;
-
-                wp_enqueue_script(
-                    $handle,
-                    $loaderUrl,
-                    [],
-                    null,
-                    ['strategy' => 'defer']
-                );
-
-                // Add consent-gating attribute
-                add_filter('script_loader_tag', function ($tag, $scriptHandle) use ($handle, $serviceId) {
-                    if ($scriptHandle === $handle) {
-                        return str_replace('<script ', '<script data-simplecmp-name="' . esc_attr($serviceId) . '" data-simplecmp-src="' . esc_url($tag) . '" ', $tag);
-                    }
-                    return $tag;
-                }, 10, 2);
-
-                $bootstrap = $provider->getBootstrapInlineScript($config);
-                if ($bootstrap) {
-                    wp_add_inline_script($handle, $bootstrap, 'before');
-                }
+                wp_print_inline_script_tag('', [
+                    'type' => 'text/plain',
+                    'data-name' => $entry['serviceName'],
+                    'data-src' => $loaderUrl,
+                    'data-no-placeholder' => '1',
+                    'async' => true,
+                ]);
+            } else {
+                // Signal-gate posture: loads at once, Consent Mode gates it.
+                wp_print_script_tag(['src' => $loaderUrl, 'async' => true, 'data-no-rewrite' => '1']);
             }
         }
     }

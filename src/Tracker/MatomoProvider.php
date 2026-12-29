@@ -24,23 +24,20 @@ class MatomoProvider implements TrackerProviderInterface
         ];
     }
 
-    public function getLoaderUrl(array $config): string
+    public function getLoaderUrl(array $config): ?string
     {
-        $url = rtrim($config['matomo_url'] ?? '', '/');
-        return $url . '/matomo.js';
+        return rtrim((string) ($config['matomo_url'] ?? ''), '/') . '/matomo.js';
     }
 
     public function getBootstrapInlineScript(array $config): string
     {
-        $siteId = wp_json_encode($config['site_id'] ?? '');
-        $url = wp_json_encode(rtrim(($config['matomo_url'] ?? ''), '/'));
-        return "var _paq = window._paq = window._paq || [];
-_paq.push(['setSiteId', {$siteId}]);
-_paq.push(['setTrackerUrl', {$url} + '/matomo.php']);
-(function() {
-    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
-    g.async=true; g.src={$url} + '/matomo.js'; s.parentNode.insertBefore(g,s);
-})();";
+        $siteId = wp_json_encode((string) ($config['site_id'] ?? ''));
+        $trackerUrl = wp_json_encode(rtrim((string) ($config['matomo_url'] ?? ''), '/') . '/matomo.php');
+        return "window._paq = window._paq || [];
+window._paq.push(['setTrackerUrl', {$trackerUrl}]);
+window._paq.push(['setSiteId', {$siteId}]);
+window._paq.push(['enableLinkTracking']);
+window._paq.push(['trackPageView']);";
     }
 
     public function wantsLoadGate(): bool
@@ -51,5 +48,10 @@ _paq.push(['setTrackerUrl', {$url} + '/matomo.php']);
     public function wantsConsentMode(): bool
     {
         return false;
+    }
+
+    public function getConsentVendor(): ?string
+    {
+        return null;
     }
 }
