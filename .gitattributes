@@ -3,3 +3,5 @@
 /.gitattributes export-ignore
 /.distignore export-ignore
 /includes/test-shortcodes.php export-ignore
+/README.md export-ignore
+/composer.lock export-ignore
