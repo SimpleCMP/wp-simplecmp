@@ -13,7 +13,15 @@ class DetectionsPage
         $repo = new DetectionRepository($wpdb);
         $presenter = new DetectionListPresenter();
 
-        $action = $_GET['action'] ?? 'list';
+        $action = sanitize_key($_GET['action'] ?? 'list');
+        if ($action === 'discover') {
+            DiscoverPage::render();
+            return;
+        }
+        // The bulk form posts its choice as `bulk_action`.
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['bulk_action'])) {
+            $action = sanitize_key($_POST['bulk_action']);
+        }
         $nonce = $_POST['_wpnonce'] ?? $_GET['_wpnonce'] ?? '';
 
         if ($action && $nonce && wp_verify_nonce($nonce, 'simplecmp_action')) {

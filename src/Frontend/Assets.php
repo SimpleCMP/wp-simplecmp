@@ -149,6 +149,11 @@ class Assets
         // CMS bridge config. Only with a bridge secret: without it the
         // receiver refuses every POST, so the bridge would fail silently.
         $bridgeUrl = $resolver->get('simplecmp_cms_bridge_url', '');
+        // Discover sweep (admin only): report to this site's own webhook
+        // even when no bridge is configured for visitors.
+        if (!$bridgeUrl && Discover::active()) {
+            $bridgeUrl = rest_url('simplecmp/webhook');
+        }
         if ($bridgeUrl && (new BridgeSecretProvider())->hasSecret()) {
             $source = self::bridgeSource((string) $config['storageName']);
             $nonce = (new BridgeNonceService())->issue($source);
@@ -251,7 +256,7 @@ class Assets
      * The nonce is bound to this exact string. `storageName` (the consent
      * cookie name) is left as it is.
      */
-    private static function bridgeSource(string $storageName): string
+    public static function bridgeSource(string $storageName): string
     {
         $source = strtolower($storageName);
         $source = (string) preg_replace('/[^a-z0-9_-]+/', '-', $source);

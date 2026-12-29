@@ -63,6 +63,9 @@ class WebhookController
         $ingested = 0;
 
         foreach ($envelope['detections'] as $detection) {
+            if (self::isWordPressCookie($detection)) {
+                continue;
+            }
             $row = self::buildRow($envelope, $detection);
             if ($row === null) {
                 continue;
@@ -81,6 +84,17 @@ class WebhookController
      * One detection, cut to the column widths of Schema.php and stripped of
      * visitor data. Null when the detection must not be stored at all.
      */
+    /**
+     * WordPress' own first-party cookies (login, admin UI settings, comment
+     * author, language) need no consent and would only clutter the triage —
+     * a discover sweep runs logged in and reports them all.
+     */
+    private static function isWordPressCookie(array $detection): bool
+    {
+        return ($detection['kind'] ?? '') === 'cookie'
+            && preg_match('/^(wordpress_|wordpress_logged_in_|wp-settings-|wp_lang$|comment_author_)/', (string) ($detection['identifier'] ?? '')) === 1;
+    }
+
     private static function buildRow(array $envelope, array $detection): ?array
     {
         $kind = (string) $detection['kind'];

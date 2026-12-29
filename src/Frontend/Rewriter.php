@@ -54,6 +54,7 @@ class Rewriter
 
         $serviceRepo = new ServiceRepository($wpdb);
         $registryServices = $serviceRepo->findAll();
+        $discover = Discover::active();
 
         [$masked, $rawTextBodies] = self::maskRawTextElements($buffer);
 
@@ -86,6 +87,9 @@ class Rewriter
             $el->setAttribute('data-blocked-source', $host);
             $el->setAttribute('type', 'text/plain');
             $el->removeAttribute('src');
+            if ($discover) {
+                Discover::recordBlocked('script', $src, $host);
+            }
         }
 
         // Rewrite third-party <iframe src="..."> → src="about:blank" + data-name + data-src
@@ -102,6 +106,9 @@ class Rewriter
             $el->setAttribute('data-src', $src);
             $el->setAttribute('data-blocked-source', $host);
             $el->setAttribute('src', 'about:blank');
+            if ($discover) {
+                Discover::recordBlocked('iframe', $src, $host);
+            }
         }
 
         // Rewrite tagged <img data-name="..."> images
@@ -135,6 +142,9 @@ class Rewriter
                 $el->setAttribute('data-href', $href);
                 $el->setAttribute('data-blocked-source', $host);
                 $el->removeAttribute('href');
+                if ($discover) {
+                    Discover::recordBlocked('link', $href, $host);
+                }
             }
         }
 
