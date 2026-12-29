@@ -204,6 +204,13 @@ class Activator
         // Fresh tables already have the current schema; existing ones are
         // brought up to date by Upgrader::maybeUpgrade().
 
+        // Defaults for a fresh install. add_option() leaves values an admin
+        // already chose alone. Universal Blocking is what keeps embeds and
+        // scripts from loading before consent; without it, "enabled" would
+        // show a banner while everything still loads.
+        add_option('simplecmp_universal_blocking_enabled', '1');
+        add_option('simplecmp_regime_default', 'opt-in');
+
         // Generate bridge secret if not configured and not in env
         if (!get_option('simplecmp_bridge_secret') && !defined('SIMPLECMP_BRIDGE_SECRET')) {
             update_option('simplecmp_bridge_secret', bin2hex(random_bytes(32)));

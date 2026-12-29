@@ -110,7 +110,10 @@ class Assets
             'storageName' => $resolver->get('simplecmp_storage_name', 'simplecmp-default') ?: 'simplecmp-default',
             'cookieExpiresAfterDays' => $cookieDays,
             'respectGPC' => (bool) $resolver->get('simplecmp_respect_gpc', false),
-            'regimeDefault' => $resolver->get('simplecmp_regime_default', 'opt-in'),
+            // An empty or unknown value makes the engine show no banner.
+            'regimeDefault' => in_array($resolver->get('simplecmp_regime_default', 'opt-in'), \SimpleCMP\WpSimpleCmp\Admin\Pages\SettingsPage::REGIMES, true)
+                ? $resolver->get('simplecmp_regime_default', 'opt-in')
+                : 'opt-in',
             'hideDeclineAll' => (bool) $resolver->get('simplecmp_hide_decline_all', false),
         ];
         // The bundle reads `privacyPolicy` / `imprint` (string or per-language

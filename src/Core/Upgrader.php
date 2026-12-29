@@ -26,7 +26,12 @@ final class Upgrader
             //    bridge secret that hashed the existing consent-log rows.
             2 => static function (\wpdb $wpdb): void {
                 if ((string) get_option(\SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher::OPTION, '') === '') {
-                    $secret = (new \SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider())->get();
+                    // Only rows hashed earlier need the old key; a fresh install
+                    // gets a key of its own.
+                    $logs = $wpdb->prefix . 'simplecmp_consent_logs';
+                    $hasLogs = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $logs)) !== null
+                        && (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i', $logs)) > 0;
+                    $secret = $hasLogs ? (new \SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider())->get() : '';
                     add_option(\SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher::OPTION, $secret !== '' ? $secret : bin2hex(random_bytes(32)), '', false);
                 }
             },

@@ -9,6 +9,9 @@ use SimpleCMP\WpSimpleCmp\Database\Repositories\ActiveSettingsRepository;
 class SettingsPage
 {
     /** Fields of the settings form (short key => input type). */
+    /** Values the engine understands for regimeDefault. */
+    public const REGIMES = ['opt-in', 'opt-out', 'none'];
+
     private const FORM_FIELDS = [
         'enabled' => 'checkbox',
         'storage_name' => 'text',
@@ -47,6 +50,11 @@ class SettingsPage
                     continue;
                 }
                 $value = is_scalar($value) ? (string) $value : '';
+                // An empty or unknown regime would switch the banner off.
+                if ($key === 'simplecmp_regime_default') {
+                    $active[$key] = in_array($value, self::REGIMES, true) ? $value : 'opt-in';
+                    continue;
+                }
                 if ($key === 'simplecmp_cookie_expires_after_days') {
                     $active[$key] = (string) max(1, min(395, (int) ($value !== '' ? $value : 120)));
                     continue;
