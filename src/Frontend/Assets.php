@@ -44,6 +44,16 @@ class Assets
 
         if ($useSlim && file_exists(WP_SIMPLECMP_DIR . 'assets/js/frontend/simplecmp.core.global.js')) {
             $bundleUrl = WP_SIMPLECMP_URL . 'assets/js/frontend/simplecmp.core.global.js';
+            // The slim build ships English only; other languages need their
+            // pack in config.translations. Admin overrides win over the pack.
+            $lang = substr(get_locale(), 0, 2);
+            $pack = $lang !== 'en' ? self::loadTranslationPack($lang) : null;
+            if ($pack !== null) {
+                $initConfig['translations'][$lang] = array_replace_recursive(
+                    $pack,
+                    $initConfig['translations'][$lang] ?? []
+                );
+            }
         }
 
         // Preload bundle
@@ -89,18 +99,27 @@ class Assets
             'storageName' => $resolver->get('simplecmp_storage_name', 'simplecmp-default'),
             'privacyPolicyUrl' => $resolver->get('simplecmp_privacy_policy_url', ''),
             'imprintUrl' => $resolver->get('simplecmp_imprint_url', ''),
-            'floatingTriggerLabel' => $resolver->get('simplecmp_floating_trigger_label', ''),
             'respectGPC' => (bool) $resolver->get('simplecmp_respect_gpc', false),
             'regimeDefault' => $resolver->get('simplecmp_regime_default', 'opt-in'),
             'hideDeclineAll' => (bool) $resolver->get('simplecmp_hide_decline_all', false),
         ];
 
-        // Universal blocking config
+        $triggerLabel = trim((string) $resolver->get('simplecmp_floating_trigger_label', ''));
+        if ($triggerLabel !== '') {
+            $config['floatingTrigger'] = ['label' => $triggerLabel];
+        }
+
+        // Universal Blocking, browser side: the runtime patches gate scripts,
+        // iframes and pixels injected by JavaScript, which the server-side
+        // Rewriter never sees. Same allowlist as the Rewriter.
         if ($resolver->get('simplecmp_universal_blocking_enabled', false)) {
-            $config['universalBlocking'] = [
-                'enabled' => true,
-                'blockStylesheets' => (bool) $resolver->get('simplecmp_universal_blocking_block_stylesheets', false),
-                'allowlist' => explode("\n", str_replace("\r", '', $resolver->get('simplecmp_universal_blocking_allowlist', ''))),
+            $allowlist = array_values(array_filter(array_map(
+                'trim',
+                explode("\n", str_replace("\r", '', (string) $resolver->get('simplecmp_universal_blocking_allowlist', '')))
+            )));
+            $config['interceptRuntime'] = [
+                'universalBlock' => true,
+                'sameOriginHosts' => $allowlist,
             ];
         }
 
@@ -152,10 +171,21 @@ class Assets
             ];
         }, $services);
 
-        // Theme tokens
+        // Theme Designer. The bundle's `theme` is the name of a framework
+        // adapter, not the token set; the informal register ("Du") is a
+        // per-language flag in `tones`. Colours and position are not
+        // applied yet (t3-simplecmp injects them as shadow-DOM CSS).
         $theme = $themeRepo->findBySite($site);
-        if ($theme && $theme->tokens) {
-            $config['theme'] = json_decode($theme->tokens, true);
+        $tokens = $theme && $theme->tokens ? json_decode($theme->tokens, true) : null;
+        if (is_array($tokens)) {
+            $preset = (string) ($tokens['preset'] ?? 'default');
+            $preset = $preset === 'tailwind' ? 'tailwind4' : $preset; // designer key vs adapter name
+            if (in_array($preset, ['bootstrap5', 'tailwind4', 'bulma', 'pico'], true)) {
+                $config['theme'] = $preset;
+            }
+            if (($tokens['tone'] ?? '') === 'du') {
+                $config['tones'] = [$currentLang => 'informal'];
+            }
         }
 
         // Translation overrides
@@ -167,6 +197,22 @@ class Assets
         }
 
         return $config;
+    }
+
+    /**
+     * Translation pack of the upstream engine for the slim bundle, or null.
+     */
+    private static function loadTranslationPack(string $lang): ?array
+    {
+        if (preg_match('/^[a-z]{2}$/', $lang) !== 1) {
+            return null;
+        }
+        $path = WP_SIMPLECMP_DIR . 'assets/js/frontend/translations/' . $lang . '.json';
+        if (!is_file($path)) {
+            return null;
+        }
+        $pack = json_decode((string) file_get_contents($path), true);
+        return is_array($pack) ? $pack : null;
     }
 
     /**
