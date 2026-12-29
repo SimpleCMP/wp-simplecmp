@@ -89,7 +89,8 @@ class DetectionRepository extends AbstractRepository
         $whereClause = implode(' AND ', $where);
 
         $allowedOrderBy = ['last_seen', 'created_at', 'updated_at', 'identifier', 'kind', 'occurrences', 'first_seen', 'received_at', 'id'];
-        $orderBy = in_array($args['orderby'] ?? 'last_seen', $allowedOrderBy, true) ? $args['orderby'] : 'last_seen';
+        $orderBy = $args['orderby'] ?? 'last_seen';
+        $orderBy = in_array($orderBy, $allowedOrderBy, true) ? $orderBy : 'last_seen';
         $order = strtoupper($args['order'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
 
         $limit = (int) ($args['limit'] ?? 50);
@@ -116,8 +117,9 @@ class DetectionRepository extends AbstractRepository
             $where[] = 'source = %s';
             $params[] = $args['source'];
         }
-        if (!empty($args['dismissed'])) {
-            $where[] = 'dismissed_at = 0';
+        // Same semantics as findAll(): true = dismissed, false = pending.
+        if (isset($args['dismissed'])) {
+            $where[] = $args['dismissed'] ? 'dismissed_at > 0' : 'dismissed_at = 0';
         }
 
         $whereClause = implode(' AND ', $where);

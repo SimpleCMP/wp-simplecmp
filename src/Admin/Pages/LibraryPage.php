@@ -28,24 +28,28 @@ class LibraryPage
         $perPage = 50;
         $offset = ($page - 1) * $perPage;
 
-        $allServices = iterator_to_array($library->services());
-        $total = count($allServices);
-        $totalPages = ceil($total / $perPage);
-        $services = array_slice($allServices, $offset, $perPage);
+        $allServices = iterator_to_array($library->services(), false);
 
         $adoptedIds = [];
         foreach ($repo->findAll() as $s) {
             $adoptedIds[$s->service_id] = true;
         }
 
-        $search = sanitize_text_field($_GET['search'] ?? '');
-        if ($search) {
-            $services = array_filter($services, function ($s) use ($search) {
-                return str_contains(strtolower($s['name'] ?? ''), strtolower($search))
-                    || str_contains(strtolower($s['service_id'] ?? ''), strtolower($search))
-                    || str_contains(strtolower(is_array($s['vendor'] ?? null) ? ($s['vendor']['name'] ?? '') : (string) ($s['vendor'] ?? '')), strtolower($search));
-            });
+        // Filter the whole library first, then paginate the result.
+        $search = sanitize_text_field(wp_unslash($_GET['search'] ?? ''));
+        if ($search !== '') {
+            $needle = strtolower($search);
+            $allServices = array_values(array_filter($allServices, static function ($s) use ($needle) {
+                $vendor = is_array($s['vendor'] ?? null) ? ($s['vendor']['name'] ?? '') : (string) ($s['vendor'] ?? '');
+                return str_contains(strtolower($s['name'] ?? ''), $needle)
+                    || str_contains(strtolower($s['service_id'] ?? ''), $needle)
+                    || str_contains(strtolower($vendor), $needle);
+            }));
         }
+
+        $total = count($allServices);
+        $totalPages = (int) ceil($total / $perPage);
+        $services = array_slice($allServices, $offset, $perPage);
 
         echo '<div class="wrap">';
         echo '<h1 class="wp-heading-inline">' . esc_html__('Service Library', 'wp-simplecmp') . '</h1>';
