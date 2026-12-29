@@ -20,6 +20,24 @@ class ServiceCurator
     /**
      * Create a service from library data (adopt).
      */
+    /** Flat library key, or the nested `vendor.{key}` form of older data. */
+    private static function vendorField(array $entry, string $flatKey, string $nestedKey): mixed
+    {
+        if (is_array($entry['vendor'] ?? null)) {
+            return $entry['vendor'][$nestedKey] ?? null;
+        }
+        $value = $entry[$flatKey] ?? null;
+        return $value === '' ? null : $value;
+    }
+
+    private static function jsonOrString(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        return is_string($value) ? $value : (string) wp_json_encode($value);
+    }
+
     public function adoptFromLibrary(string $serviceId): ?int
     {
         $entry = $this->library->find($serviceId);
@@ -31,12 +49,13 @@ class ServiceCurator
         $data = [
             'service_id' => $serviceId,
             'name' => $entry['name'] ?? $serviceId,
-            'vendor' => $entry['vendor']['name'] ?? null,
-            'vendor_country' => $entry['vendor']['country'] ?? null,
-            'vendor_address' => isset($entry['vendor']['address']) ? json_encode($entry['vendor']['address']) : null,
-            'vendor_opt_out_url' => $entry['vendor']['optOutUrl'] ?? null,
-            'vendor_partner' => isset($entry['vendor']['partner']) ? json_encode($entry['vendor']['partner']) : null,
-            'vendor_description' => $entry['vendor']['description'] ?? null,
+            // services-library keeps vendor data flat (vendor, vendorCountry, …).
+            'vendor' => self::vendorField($entry, 'vendor', 'name'),
+            'vendor_country' => self::vendorField($entry, 'vendorCountry', 'country'),
+            'vendor_address' => self::jsonOrString(self::vendorField($entry, 'vendorAddress', 'address')),
+            'vendor_opt_out_url' => self::vendorField($entry, 'vendorOptOutUrl', 'optOutUrl'),
+            'vendor_partner' => self::jsonOrString(self::vendorField($entry, 'vendorPartner', 'partner')),
+            'vendor_description' => self::vendorField($entry, 'vendorDescription', 'description'),
             'purposes' => isset($entry['purposes']) ? json_encode($entry['purposes']) : null,
             'privacy_policy_url' => $entry['privacyPolicyUrl'] ?? null,
             'description' => $entry['description'] ?? null,

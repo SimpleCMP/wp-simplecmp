@@ -28,7 +28,7 @@ class ServicesLibrary
         foreach ($files as $file) {
             $json = json_decode(file_get_contents($file), true);
             if ($json) {
-                yield $json;
+                yield self::normalize($json);
             }
         }
     }
@@ -53,7 +53,19 @@ class ServicesLibrary
         if (!file_exists($file)) return null;
 
         $json = json_decode(file_get_contents($file), true);
-        return $json ?: null;
+        return $json ? self::normalize($json) : null;
+    }
+
+    /**
+     * Library entries carry their id as `id`; the plugin works with
+     * `service_id` (the registry column). Expose both.
+     */
+    private static function normalize(array $entry): array
+    {
+        if (!isset($entry['service_id']) && isset($entry['id'])) {
+            $entry['service_id'] = (string) $entry['id'];
+        }
+        return $entry;
     }
 
     /**

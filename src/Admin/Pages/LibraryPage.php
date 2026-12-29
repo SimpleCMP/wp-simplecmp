@@ -43,7 +43,7 @@ class LibraryPage
             $services = array_filter($services, function ($s) use ($search) {
                 return str_contains(strtolower($s['name'] ?? ''), strtolower($search))
                     || str_contains(strtolower($s['service_id'] ?? ''), strtolower($search))
-                    || str_contains(strtolower($s['vendor']['name'] ?? ''), strtolower($search));
+                    || str_contains(strtolower(is_array($s['vendor'] ?? null) ? ($s['vendor']['name'] ?? '') : (string) ($s['vendor'] ?? '')), strtolower($search));
             });
         }
 
@@ -80,8 +80,8 @@ class LibraryPage
         foreach ($services as $service) {
             $serviceId = $service['service_id'] ?? '';
             $name = $service['name'] ?? $serviceId;
-            $vendor = $service['vendor']['name'] ?? '-';
-            $country = $service['vendor']['country'] ?? '-';
+            $vendor = is_array($service['vendor'] ?? null) ? ($service['vendor']['name'] ?? '-') : (($service['vendor'] ?? '') ?: '-');
+            $country = is_array($service['vendor'] ?? null) ? ($service['vendor']['country'] ?? '-') : (($service['vendorCountry'] ?? '') ?: '-');
             $isAdopted = isset($adoptedIds[$serviceId]);
 
             echo '<tr>';
