@@ -7,8 +7,8 @@ class Menu
     public static function register(): void
     {
         add_menu_page(
-            __('SimpleCMP', 'wp-simplecmp'),
-            __('SimpleCMP', 'wp-simplecmp'),
+            __('SimpleCMP', 'simplecmp'),
+            __('SimpleCMP', 'simplecmp'),
             'manage_options',
             'simplecmp',
             [Pages\DetectionsPage::class, 'render'],
@@ -18,8 +18,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('Detections', 'wp-simplecmp'),
-            __('Detections', 'wp-simplecmp'),
+            __('Detections', 'simplecmp'),
+            __('Detections', 'simplecmp'),
             'manage_options',
             'simplecmp',
             [Pages\DetectionsPage::class, 'render']
@@ -27,8 +27,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('Services', 'wp-simplecmp'),
-            __('Services', 'wp-simplecmp'),
+            __('Services', 'simplecmp'),
+            __('Services', 'simplecmp'),
             'manage_options',
             'simplecmp-services',
             [Pages\ServicesPage::class, 'render']
@@ -36,8 +36,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('Library', 'wp-simplecmp'),
-            __('Library', 'wp-simplecmp'),
+            __('Library', 'simplecmp'),
+            __('Library', 'simplecmp'),
             'manage_options',
             'simplecmp-library',
             [Pages\LibraryPage::class, 'render']
@@ -45,8 +45,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('Theme Designer', 'wp-simplecmp'),
-            __('Theme Designer', 'wp-simplecmp'),
+            __('Theme Designer', 'simplecmp'),
+            __('Theme Designer', 'simplecmp'),
             'manage_options',
             'simplecmp-theme',
             [Pages\ThemeDesignerPage::class, 'render']
@@ -54,8 +54,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('Tracker Setup', 'wp-simplecmp'),
-            __('Tracker Setup', 'wp-simplecmp'),
+            __('Tracker Setup', 'simplecmp'),
+            __('Tracker Setup', 'simplecmp'),
             'manage_options',
             'simplecmp-trackers',
             [Pages\TrackerSetupPage::class, 'render']
@@ -63,8 +63,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('Audit Trail', 'wp-simplecmp'),
-            __('Audit Trail', 'wp-simplecmp'),
+            __('Audit Trail', 'simplecmp'),
+            __('Audit Trail', 'simplecmp'),
             'manage_options',
             'simplecmp-audit',
             [Pages\AuditPage::class, 'render']
@@ -72,8 +72,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('DSGVO Auskunft', 'wp-simplecmp'),
-            __('DSGVO Auskunft', 'wp-simplecmp'),
+            __('DSGVO Auskunft', 'simplecmp'),
+            __('DSGVO Auskunft', 'simplecmp'),
             'manage_options',
             'simplecmp-auskunft',
             [Pages\AuskunftPage::class, 'render']
@@ -81,8 +81,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('Settings', 'wp-simplecmp'),
-            __('Settings', 'wp-simplecmp'),
+            __('Settings', 'simplecmp'),
+            __('Settings', 'simplecmp'),
             'manage_options',
             'simplecmp-settings',
             [Pages\SettingsPage::class, 'render']

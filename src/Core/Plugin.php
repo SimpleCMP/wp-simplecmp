@@ -49,7 +49,7 @@ class Plugin
         add_action('rest_api_init', [ApiRouter::class, 'register']);
 
         add_action('init', static function (): void {
-            load_plugin_textdomain('wp-simplecmp', false, dirname(plugin_basename(WP_SIMPLECMP_FILE)) . '/languages');
+            load_plugin_textdomain('simplecmp', false, dirname(plugin_basename(WP_SIMPLECMP_FILE)) . '/languages');
         }, 0);
 
         if (\defined('WP_CLI') && \WP_CLI) {

@@ -9,7 +9,7 @@
  * Author: SimpleCMP
  * License: BSD-3-Clause
  * License URI: https://opensource.org/licenses/BSD-3-Clause
- * Text Domain: wp-simplecmp
+ * Text Domain: simplecmp
  * Domain Path: /languages
  */
 

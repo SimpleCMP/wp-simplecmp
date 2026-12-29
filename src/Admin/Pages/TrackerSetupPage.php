@@ -29,7 +29,7 @@ class TrackerSetupPage
                     'service_id' => $serviceId,
                     'config' => wp_json_encode($config),
                 ]);
-                echo '<div class="notice notice-success"><p>' . esc_html__('Tracker saved.', 'wp-simplecmp') . ($serviceNote !== '' ? ' ' . esc_html($serviceNote) : '') . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . esc_html__('Tracker saved.', 'simplecmp') . ($serviceNote !== '' ? ' ' . esc_html($serviceNote) : '') . '</p></div>';
                 $action = 'list';
             } else {
                 foreach ($errors as $error) {
@@ -42,14 +42,14 @@ class TrackerSetupPage
         if ($action === 'delete' && wp_verify_nonce(Request::get('_wpnonce'), 'simplecmp_tracker_delete')) {
             $id = Request::int('id', 0);
             $repo->softDelete($id);
-            echo '<div class="notice notice-success"><p>' . esc_html__('Tracker deleted.', 'wp-simplecmp') . '</p></div>';
+            echo '<div class="notice notice-success"><p>' . esc_html__('Tracker deleted.', 'simplecmp') . '</p></div>';
         }
 
         $trackers = $repo->findBySite($site);
 
         echo '<div class="wrap">';
-        echo '<h1 class="wp-heading-inline">' . esc_html__('Tracker Setup', 'wp-simplecmp') . '</h1>';
-        echo '<a href="' . esc_url(admin_url('admin.php?page=simplecmp-trackers&action=new')) . '" class="page-title-action">' . esc_html__('Add Tracker', 'wp-simplecmp') . '</a>';
+        echo '<h1 class="wp-heading-inline">' . esc_html__('Tracker Setup', 'simplecmp') . '</h1>';
+        echo '<a href="' . esc_url(admin_url('admin.php?page=simplecmp-trackers&action=new')) . '" class="page-title-action">' . esc_html__('Add Tracker', 'simplecmp') . '</a>';
         echo '<hr class="wp-header-end">';
 
         if ($action === 'new') {
@@ -65,14 +65,14 @@ class TrackerSetupPage
     {
         echo '<table class="wp-list-table widefat fixed striped">';
         echo '<thead><tr>';
-        echo '<th>' . esc_html__('Type', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Service ID', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Config', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Actions', 'wp-simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Type', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Service ID', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Config', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Actions', 'simplecmp') . '</th>';
         echo '</tr></thead><tbody>';
 
         if (empty($trackers)) {
-            echo '<tr><td colspan="4">' . esc_html__('No trackers configured.', 'wp-simplecmp') . '</td></tr>';
+            echo '<tr><td colspan="4">' . esc_html__('No trackers configured.', 'simplecmp') . '</td></tr>';
         }
 
         foreach ($trackers as $tracker) {
@@ -83,12 +83,12 @@ class TrackerSetupPage
             echo '<td>' . esc_html($tracker->tracker_type) . '</td>';
             echo '<td>' . esc_html($tracker->service_id);
             if (!(new ServiceRepository($GLOBALS['wpdb']))->findByServiceId((string) $tracker->service_id)) {
-                echo '<br><span style="color:#b32d2e">' . esc_html__('Not in the service registry: visitors cannot consent, the tracker never loads.', 'wp-simplecmp') . '</span>';
+                echo '<br><span style="color:#b32d2e">' . esc_html__('Not in the service registry: visitors cannot consent, the tracker never loads.', 'simplecmp') . '</span>';
             }
             echo '</td>';
             echo '<td><pre style="margin:0;font-size:11px">' . esc_html(json_encode($config, JSON_PRETTY_PRINT)) . '</pre></td>';
             echo '<td>';
-            echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp-trackers&action=delete&id={$tracker->id}"), 'simplecmp_tracker_delete')) . '" class="button button-small">' . esc_html__('Delete', 'wp-simplecmp') . '</a>';
+            echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp-trackers&action=delete&id={$tracker->id}"), 'simplecmp_tracker_delete')) . '" class="button button-small">' . esc_html__('Delete', 'simplecmp') . '</a>';
             echo '</td></tr>';
         }
 
@@ -101,7 +101,7 @@ class TrackerSetupPage
         wp_nonce_field('simplecmp_tracker_save');
         echo '<table class="form-table">';
 
-        echo '<tr><th>' . esc_html__('Tracker Type', 'wp-simplecmp') . '</th><td>';
+        echo '<tr><th>' . esc_html__('Tracker Type', 'simplecmp') . '</th><td>';
         echo '<select name="tracker_type" id="simplecmp-tracker-type">';
         echo '<option value="ga4" selected>Google Analytics 4</option>';
         echo '<option value="gtm">Google Tag Manager</option>';
@@ -110,35 +110,35 @@ class TrackerSetupPage
         echo '<option value="microsoft_uet">Microsoft UET</option>';
         echo '</select></td></tr>';
 
-        echo '<tr><th>' . esc_html__('Service ID', 'wp-simplecmp') . '</th><td>';
-        echo '<input type="text" name="service_id" value="" class="regular-text" placeholder="' . esc_attr__('default for the tracker type', 'wp-simplecmp') . '">';
-        echo '<p class="description">' . esc_html__('The service visitors consent to. Leave empty for the default (e.g. google-analytics). A missing service is adopted from the library or created.', 'wp-simplecmp') . '</p>';
+        echo '<tr><th>' . esc_html__('Service ID', 'simplecmp') . '</th><td>';
+        echo '<input type="text" name="service_id" value="" class="regular-text" placeholder="' . esc_attr__('default for the tracker type', 'simplecmp') . '">';
+        echo '<p class="description">' . esc_html__('The service visitors consent to. Leave empty for the default (e.g. google-analytics). A missing service is adopted from the library or created.', 'simplecmp') . '</p>';
         echo '</td></tr>';
 
-        echo '<tr class="simplecmp-field-set ga4"><th><label for="measurement_id">' . esc_html__('Measurement ID', 'wp-simplecmp') . '</label></th><td>';
+        echo '<tr class="simplecmp-field-set ga4"><th><label for="measurement_id">' . esc_html__('Measurement ID', 'simplecmp') . '</label></th><td>';
         echo '<input type="text" name="measurement_id" id="measurement_id" value="" class="regular-text" placeholder="G-XXXXXXXXXX">';
         echo '</td></tr>';
 
-        echo '<tr class="simplecmp-field-set gtm" style="display:none"><th><label for="container_id">' . esc_html__('Container ID', 'wp-simplecmp') . '</label></th><td>';
+        echo '<tr class="simplecmp-field-set gtm" style="display:none"><th><label for="container_id">' . esc_html__('Container ID', 'simplecmp') . '</label></th><td>';
         echo '<input type="text" name="container_id" id="container_id" value="" class="regular-text" placeholder="GTM-XXXXXXX">';
         echo '</td></tr>';
 
-        echo '<tr class="simplecmp-field-set matomo" style="display:none"><th>' . esc_html__('Matomo URL', 'wp-simplecmp') . '</th><td>';
+        echo '<tr class="simplecmp-field-set matomo" style="display:none"><th>' . esc_html__('Matomo URL', 'simplecmp') . '</th><td>';
         echo '<input type="text" name="matomo_url" value="" class="regular-text" placeholder="https://matomo.example.com">';
-        echo '<br><label>' . esc_html__('Site ID', 'wp-simplecmp') . '</label><br>';
+        echo '<br><label>' . esc_html__('Site ID', 'simplecmp') . '</label><br>';
         echo '<input type="text" name="site_id" value="" class="regular-text" placeholder="1">';
         echo '</td></tr>';
 
-        echo '<tr class="simplecmp-field-set meta" style="display:none"><th><label for="pixel_id">' . esc_html__('Pixel ID', 'wp-simplecmp') . '</label></th><td>';
+        echo '<tr class="simplecmp-field-set meta" style="display:none"><th><label for="pixel_id">' . esc_html__('Pixel ID', 'simplecmp') . '</label></th><td>';
         echo '<input type="text" name="pixel_id" id="pixel_id" value="" class="regular-text" placeholder="1234567890">';
         echo '</td></tr>';
 
-        echo '<tr class="simplecmp-field-set microsoft_uet" style="display:none"><th><label for="tag_id">' . esc_html__('Tag ID', 'wp-simplecmp') . '</label></th><td>';
+        echo '<tr class="simplecmp-field-set microsoft_uet" style="display:none"><th><label for="tag_id">' . esc_html__('Tag ID', 'simplecmp') . '</label></th><td>';
         echo '<input type="text" name="tag_id" id="tag_id" value="" class="regular-text" placeholder="12345678">';
         echo '</td></tr>';
 
         echo '</table>';
-        submit_button(__('Save Tracker', 'wp-simplecmp'));
+        submit_button(__('Save Tracker', 'simplecmp'));
         echo '</form>';
 
         // JavaScript to toggle fields based on selected tracker type
@@ -177,7 +177,7 @@ class TrackerSetupPage
         $type = sanitize_key((string) ($input['tracker_type'] ?? ''));
         $provider = isset(self::FIELDS[$type]) ? $registry->get($type) : null;
         if (!$provider) {
-            return [$type, '', [], [__('Unknown tracker type.', 'wp-simplecmp')]];
+            return [$type, '', [], [__('Unknown tracker type.', 'simplecmp')]];
         }
 
         $config = [];
@@ -186,12 +186,12 @@ class TrackerSetupPage
             if ($field === 'matomo_url') {
                 $value = rtrim(esc_url_raw($value, ['https']), '/');
                 if ($value === '' || wp_parse_url($value, PHP_URL_QUERY) !== null) {
-                    $errors[] = __('Matomo URL: the https:// address of your Matomo installation, without matomo.php.', 'wp-simplecmp');
+                    $errors[] = __('Matomo URL: the https:// address of your Matomo installation, without matomo.php.', 'simplecmp');
                 }
             } else {
                 $value = strtoupper($value); // IDs are case-insensitive, stored as shown by the vendor
                 if (preg_match($pattern, $value) !== 1) {
-                    $errors[] = sprintf(/* translators: 1: the value as entered, 2: field name */ __('"%1$s" is not a valid %2$s.', 'wp-simplecmp'), $value, $field);
+                    $errors[] = sprintf(/* translators: 1: the value as entered, 2: field name */ __('"%1$s" is not a valid %2$s.', 'simplecmp'), $value, $field);
                 }
             }
             $config[$field] = $value;
@@ -201,7 +201,7 @@ class TrackerSetupPage
         if ($serviceId === '') {
             $serviceId = $provider->getDefaultServiceId();
         } elseif (preg_match('/^[a-z0-9][a-z0-9._-]{0,99}$/', $serviceId) !== 1) {
-            $errors[] = __('Service ID: lowercase letters, digits, "-", "_" and "." only.', 'wp-simplecmp');
+            $errors[] = __('Service ID: lowercase letters, digits, "-", "_" and "." only.', 'simplecmp');
         }
 
         return [$type, $serviceId, $config, $errors];
@@ -220,7 +220,7 @@ class TrackerSetupPage
             return '';
         }
         if ((new ServiceCurator())->adoptFromLibrary($serviceId)) {
-            return sprintf(/* translators: %s: service ID */ __('Service "%s" was adopted from the library.', 'wp-simplecmp'), $serviceId);
+            return sprintf(/* translators: %s: service ID */ __('Service "%s" was adopted from the library.', 'simplecmp'), $serviceId);
         }
         $data = $provider->buildServiceData($config);
         $host = wp_parse_url((string) $provider->getLoaderUrl($config), PHP_URL_HOST);
@@ -234,6 +234,6 @@ class TrackerSetupPage
             'vendor_country' => $data['vendor_country'] ?? null,
             'placeholder_title' => (string) ($data['name'] ?? $serviceId),
         ]);
-        return sprintf(/* translators: %s: service ID */ __('Service "%s" was created; review its details under Services.', 'wp-simplecmp'), $serviceId);
+        return sprintf(/* translators: %s: service ID */ __('Service "%s" was created; review its details under Services.', 'simplecmp'), $serviceId);
     }
 }

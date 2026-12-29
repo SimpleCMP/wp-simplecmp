@@ -9,28 +9,28 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T17:07:18+01:00\n"
+"POT-Creation-Date: 2026-12-29T23:27:46+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: wp-simplecmp\n"
+"X-Domain: simplecmp\n"
 
 #. Plugin Name of the plugin
-#: wp-simplecmp.php
+#: simplecmp.php
 msgid "SimpleCMP – Consent Manager"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: wp-simplecmp.php
+#: simplecmp.php
 msgid "https://github.com/SimpleCMP"
 msgstr ""
 
 #. Description of the plugin
-#: wp-simplecmp.php
+#: simplecmp.php
 msgid "Open-source consent manager with tracker auto-detection, service database, CMS-bridge webhook, and DSGVO-compliant audit trail."
 msgstr ""
 
 #. Author of the plugin
-#: wp-simplecmp.php
+#: simplecmp.php
 #: src/Admin/Menu.php:10
 #: src/Admin/Menu.php:11
 msgid "SimpleCMP"
@@ -38,14 +38,14 @@ msgstr ""
 
 #: src/Admin/Menu.php:21
 #: src/Admin/Menu.php:22
-#: src/Admin/Pages/DetectionsPage.php:48
+#: src/Admin/Pages/DetectionsPage.php:49
 msgid "Detections"
 msgstr ""
 
 #: src/Admin/Menu.php:30
 #: src/Admin/Menu.php:31
-#: src/Admin/Pages/ServicesPage.php:21
-#: src/Admin/Pages/ServicesPage.php:59
+#: src/Admin/Pages/ServicesPage.php:22
+#: src/Admin/Pages/ServicesPage.php:60
 msgid "Services"
 msgstr ""
 
@@ -56,13 +56,13 @@ msgstr ""
 
 #: src/Admin/Menu.php:48
 #: src/Admin/Menu.php:49
-#: src/Admin/Pages/ThemeDesignerPage.php:67
+#: src/Admin/Pages/ThemeDesignerPage.php:68
 msgid "Theme Designer"
 msgstr ""
 
 #: src/Admin/Menu.php:57
 #: src/Admin/Menu.php:58
-#: src/Admin/Pages/TrackerSetupPage.php:50
+#: src/Admin/Pages/TrackerSetupPage.php:51
 msgid "Tracker Setup"
 msgstr ""
 
@@ -81,247 +81,247 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:27
+#: src/Admin/Pages/AuditPage.php:28
 msgid "Audit Trail — Config Snapshots"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:35
+#: src/Admin/Pages/AuditPage.php:36
 msgid "Append-only snapshots of the resolved banner configuration, written on every editor save."
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:39
+#: src/Admin/Pages/AuditPage.php:40
 msgid "ID"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:40
-#: src/Admin/Pages/AuskunftPage.php:58
+#: src/Admin/Pages/AuditPage.php:41
+#: src/Admin/Pages/AuskunftPage.php:59
 msgid "Date"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:41
-#: src/Admin/Pages/AuskunftPage.php:60
+#: src/Admin/Pages/AuditPage.php:42
+#: src/Admin/Pages/AuskunftPage.php:61
 msgid "Version Hash"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:42
+#: src/Admin/Pages/AuditPage.php:43
 msgid "Trigger"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:43
+#: src/Admin/Pages/AuditPage.php:44
 msgid "Created By"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:44
-#: src/Admin/Pages/DetectionsPage.php:105
-#: src/Admin/Pages/LibraryPage.php:77
-#: src/Admin/Pages/ServicesPage.php:75
-#: src/Admin/Pages/TrackerSetupPage.php:70
+#: src/Admin/Pages/AuditPage.php:45
+#: src/Admin/Pages/DetectionsPage.php:106
+#: src/Admin/Pages/LibraryPage.php:78
+#: src/Admin/Pages/ServicesPage.php:76
+#: src/Admin/Pages/TrackerSetupPage.php:71
 msgid "Actions"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:48
+#: src/Admin/Pages/AuditPage.php:49
 msgid "No snapshots yet."
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:61
+#: src/Admin/Pages/AuditPage.php:62
 msgid "View"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:92
+#: src/Admin/Pages/AuditPage.php:93
 msgid "Snapshot not found."
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:100
+#: src/Admin/Pages/AuditPage.php:101
 msgid "Back to list"
 msgstr ""
 
 #. translators: 1: snapshot number, 2: creation date
-#: src/Admin/Pages/AuditPage.php:101
+#: src/Admin/Pages/AuditPage.php:102
 #, php-format
 msgid "Snapshot #%1$d — %2$s"
 msgstr ""
 
 #. translators: 1: snapshot number, 2: creation date
-#: src/Admin/Pages/AuditPage.php:102
+#: src/Admin/Pages/AuditPage.php:103
 msgid "Version Hash:"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:103
+#: src/Admin/Pages/AuditPage.php:104
 msgid "Trigger:"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:106
+#: src/Admin/Pages/AuditPage.php:107
 msgid "Canonical Configuration"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:111
+#: src/Admin/Pages/AuditPage.php:112
 msgid "Changes from previous"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:19
+#: src/Admin/Pages/AuskunftPage.php:20
 msgid "Visitor UUID is required."
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:26
+#: src/Admin/Pages/AuskunftPage.php:27
 msgid "DSGVO Art. 15 — Auskunft"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:27
+#: src/Admin/Pages/AuskunftPage.php:28
 msgid "Admin-mediated visitor data lookup. The visitor provides their UUID from localStorage, the server pseudonymizes it with the same key as the consent log."
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:36
+#: src/Admin/Pages/AuskunftPage.php:37
 msgid "Visitor UUID"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:38
+#: src/Admin/Pages/AuskunftPage.php:39
 msgid "From the browser localStorage: simplecmp-<site>-visitor-uuid"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:41
+#: src/Admin/Pages/AuskunftPage.php:42
 msgid "Site"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:45
+#: src/Admin/Pages/AuskunftPage.php:46
 msgid "Lookup"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:49
+#: src/Admin/Pages/AuskunftPage.php:50
 msgid "Results"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:50
+#: src/Admin/Pages/AuskunftPage.php:51
 msgid "Visitor Hash:"
 msgstr ""
 
 #. translators: %d: number of consent decisions
-#: src/Admin/Pages/AuskunftPage.php:52
+#: src/Admin/Pages/AuskunftPage.php:53
 #, php-format
 msgid "Decisions (%d)"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:54
+#: src/Admin/Pages/AuskunftPage.php:55
 msgid "No decisions found for this visitor on this site."
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:59
-#: src/Admin/Pages/TrackerSetupPage.php:67
+#: src/Admin/Pages/AuskunftPage.php:60
+#: src/Admin/Pages/TrackerSetupPage.php:68
 msgid "Type"
 msgstr ""
 
-#: src/Admin/Pages/AuskunftPage.php:61
+#: src/Admin/Pages/AuskunftPage.php:62
 msgid "Browser"
 msgstr ""
 
 #. translators: %d: number of configuration snapshots
-#: src/Admin/Pages/AuskunftPage.php:74
+#: src/Admin/Pages/AuskunftPage.php:75
 #, php-format
 msgid "Referenced Snapshots (%d)"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:49
+#: src/Admin/Pages/DetectionsPage.php:50
 msgid "Discover Trackers"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:54
+#: src/Admin/Pages/DetectionsPage.php:55
 msgid "Pending"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:55
-#: src/Admin/Pages/DetectionsPage.php:118
+#: src/Admin/Pages/DetectionsPage.php:56
+#: src/Admin/Pages/DetectionsPage.php:119
 msgid "Dismissed"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:72
+#: src/Admin/Pages/DetectionsPage.php:73
 msgid "Bulk Actions"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:74
-#: src/Admin/Pages/DetectionsPage.php:141
+#: src/Admin/Pages/DetectionsPage.php:75
+#: src/Admin/Pages/DetectionsPage.php:142
 msgid "Dismiss"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:76
-#: src/Admin/Pages/DetectionsPage.php:143
+#: src/Admin/Pages/DetectionsPage.php:77
+#: src/Admin/Pages/DetectionsPage.php:144
 msgid "Restore"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:77
+#: src/Admin/Pages/DetectionsPage.php:78
 msgid "Delete Permanently"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:80
+#: src/Admin/Pages/DetectionsPage.php:81
 msgid "Apply"
 msgstr ""
 
 #. translators: %s: number of list entries
-#: src/Admin/Pages/DetectionsPage.php:86
-#: src/Admin/Pages/LibraryPage.php:118
+#: src/Admin/Pages/DetectionsPage.php:87
+#: src/Admin/Pages/LibraryPage.php:119
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Pages/DetectionsPage.php:98
+#: src/Admin/Pages/DetectionsPage.php:99
 msgid "State"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:99
+#: src/Admin/Pages/DetectionsPage.php:100
 msgid "Identifier"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:100
+#: src/Admin/Pages/DetectionsPage.php:101
 msgid "Kind"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:101
+#: src/Admin/Pages/DetectionsPage.php:102
 msgid "Origin"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:102
+#: src/Admin/Pages/DetectionsPage.php:103
 msgid "Page"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:103
+#: src/Admin/Pages/DetectionsPage.php:104
 msgid "Occurrences"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:104
+#: src/Admin/Pages/DetectionsPage.php:105
 msgid "Last Seen"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:109
+#: src/Admin/Pages/DetectionsPage.php:110
 msgid "No detections found."
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:115
+#: src/Admin/Pages/DetectionsPage.php:116
 msgid "Curated"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:116
+#: src/Admin/Pages/DetectionsPage.php:117
 msgid "Recognised"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:117
+#: src/Admin/Pages/DetectionsPage.php:118
 msgid "Unknown"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:135
+#: src/Admin/Pages/DetectionsPage.php:136
 msgid "Approve"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:138
+#: src/Admin/Pages/DetectionsPage.php:139
 msgid "Curate"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:144
+#: src/Admin/Pages/DetectionsPage.php:145
 msgid "Delete permanently?"
 msgstr ""
 
-#: src/Admin/Pages/DetectionsPage.php:144
-#: src/Admin/Pages/ServicesPage.php:109
-#: src/Admin/Pages/TrackerSetupPage.php:90
+#: src/Admin/Pages/DetectionsPage.php:145
+#: src/Admin/Pages/ServicesPage.php:110
+#: src/Admin/Pages/TrackerSetupPage.php:91
 msgid "Delete"
 msgstr ""
 
@@ -377,263 +377,263 @@ msgid "Stopped after %d pages."
 msgstr ""
 
 #. translators: %s: service ID
-#: src/Admin/Pages/LibraryPage.php:23
+#: src/Admin/Pages/LibraryPage.php:24
 #, php-format
 msgid "Service \"%s\" adopted."
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:55
+#: src/Admin/Pages/LibraryPage.php:56
 msgid "Service Library"
 msgstr ""
 
 #. translators: %s: number of services
-#: src/Admin/Pages/LibraryPage.php:57
+#: src/Admin/Pages/LibraryPage.php:58
 #, php-format
 msgid "%s service bundled"
 msgid_plural "%s services bundled"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Pages/LibraryPage.php:65
+#: src/Admin/Pages/LibraryPage.php:66
 msgid "Search services..."
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:66
+#: src/Admin/Pages/LibraryPage.php:67
 msgid "Search"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:72
-#: src/Admin/Pages/ServiceEditPage.php:77
-#: src/Admin/Pages/ServicesPage.php:72
-#: src/Admin/Pages/TrackerSetupPage.php:68
-#: src/Admin/Pages/TrackerSetupPage.php:112
+#: src/Admin/Pages/LibraryPage.php:73
+#: src/Admin/Pages/ServiceEditPage.php:78
+#: src/Admin/Pages/ServicesPage.php:73
+#: src/Admin/Pages/TrackerSetupPage.php:69
+#: src/Admin/Pages/TrackerSetupPage.php:113
 msgid "Service ID"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:73
-#: src/Admin/Pages/ServiceEditPage.php:75
-#: src/Admin/Pages/ServicesPage.php:71
+#: src/Admin/Pages/LibraryPage.php:74
+#: src/Admin/Pages/ServiceEditPage.php:76
+#: src/Admin/Pages/ServicesPage.php:72
 msgid "Name"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:74
-#: src/Admin/Pages/ServiceEditPage.php:105
-#: src/Admin/Pages/ServicesPage.php:73
+#: src/Admin/Pages/LibraryPage.php:75
+#: src/Admin/Pages/ServiceEditPage.php:106
+#: src/Admin/Pages/ServicesPage.php:74
 msgid "Vendor"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:75
+#: src/Admin/Pages/LibraryPage.php:76
 msgid "Country"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:76
+#: src/Admin/Pages/LibraryPage.php:77
 msgid "Status"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:81
+#: src/Admin/Pages/LibraryPage.php:82
 msgid "No services found."
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:98
+#: src/Admin/Pages/LibraryPage.php:99
 msgid "Adopted"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:100
+#: src/Admin/Pages/LibraryPage.php:101
 msgid "Available"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:105
+#: src/Admin/Pages/LibraryPage.php:106
 msgid "Adopt"
 msgstr ""
 
-#: src/Admin/Pages/LibraryPage.php:107
-#: src/Admin/Pages/ServicesPage.php:105
+#: src/Admin/Pages/LibraryPage.php:108
+#: src/Admin/Pages/ServicesPage.php:106
 msgid "Edit"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:28
+#: src/Admin/Pages/ServiceEditPage.php:29
 msgid "Service not found."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:53
+#: src/Admin/Pages/ServiceEditPage.php:54
 msgid "Service saved."
 msgstr ""
 
 #. translators: %s: service name
-#: src/Admin/Pages/ServiceEditPage.php:66
-#: src/Admin/Pages/ServiceEditPage.php:114
+#: src/Admin/Pages/ServiceEditPage.php:67
+#: src/Admin/Pages/ServiceEditPage.php:115
 msgid "Add service"
 msgstr ""
 
 #. translators: %s: service name
-#: src/Admin/Pages/ServiceEditPage.php:66
+#: src/Admin/Pages/ServiceEditPage.php:67
 #, php-format
 msgid "Edit \"%s\""
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:68
+#: src/Admin/Pages/ServiceEditPage.php:69
 msgid "Adopted from the library. Changes here are kept; \"Apply library update\" on the services list only refreshes matching rules and vendor data."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:79
+#: src/Admin/Pages/ServiceEditPage.php:80
 msgid "Lowercase letters, digits, \"-\", \"_\" and \".\". Visitors' consent is stored under this ID; it cannot be changed later."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:88
+#: src/Admin/Pages/ServiceEditPage.php:89
 msgid "Purposes"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:90
+#: src/Admin/Pages/ServiceEditPage.php:91
 msgid "Technically necessary"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:92
+#: src/Admin/Pages/ServiceEditPage.php:93
 msgid "Always active, visitors cannot switch it off. Only for services the site cannot work without (Art. 5(3) ePrivacy, § 25(2) TDDDG)."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:94
+#: src/Admin/Pages/ServiceEditPage.php:95
 msgid "Description"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:96
+#: src/Admin/Pages/ServiceEditPage.php:97
 msgid "Origins"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:98
+#: src/Admin/Pages/ServiceEditPage.php:99
 msgid "One host per line. \"*.example.com\" includes subdomains, \"host/path/\" limits the match to a path. Content from these hosts is blocked until visitors consent to this service."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:101
+#: src/Admin/Pages/ServiceEditPage.php:102
 msgid "Cookies"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:103
+#: src/Admin/Pages/ServiceEditPage.php:104
 msgid "One cookie name per line, or a regular expression between slashes."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:106
+#: src/Admin/Pages/ServiceEditPage.php:107
 msgid "Vendor country"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:106
+#: src/Admin/Pages/ServiceEditPage.php:107
 msgid "ISO code, e.g. DE, IE, US"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:107
+#: src/Admin/Pages/ServiceEditPage.php:108
 msgid "Vendor address"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:108
+#: src/Admin/Pages/ServiceEditPage.php:109
 msgid "Privacy policy URL"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:109
+#: src/Admin/Pages/ServiceEditPage.php:110
 msgid "Opt-out URL"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:110
+#: src/Admin/Pages/ServiceEditPage.php:111
 msgid "Joint controllers / third-country transfer"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:111
+#: src/Admin/Pages/ServiceEditPage.php:112
 msgid "Placeholder text"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:111
+#: src/Admin/Pages/ServiceEditPage.php:112
 msgid "Shown on blocked embeds of this service."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:114
+#: src/Admin/Pages/ServiceEditPage.php:115
 msgid "Save service"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:115
+#: src/Admin/Pages/ServiceEditPage.php:116
 msgid "Back to the list"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:124
+#: src/Admin/Pages/ServiceEditPage.php:125
 msgid "Functional"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:125
+#: src/Admin/Pages/ServiceEditPage.php:126
 msgid "Analytics"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:126
+#: src/Admin/Pages/ServiceEditPage.php:127
 msgid "Marketing"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:127
+#: src/Admin/Pages/ServiceEditPage.php:128
 msgid "Advertising"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:128
+#: src/Admin/Pages/ServiceEditPage.php:129
 msgid "Personalization"
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:129
+#: src/Admin/Pages/ServiceEditPage.php:130
 msgid "Security"
 msgstr ""
 
 #. translators: %s: the URL as entered
-#: src/Admin/Pages/ServiceEditPage.php:150
+#: src/Admin/Pages/ServiceEditPage.php:151
 #, php-format
 msgid "\"%s\" is not a valid URL."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:173
+#: src/Admin/Pages/ServiceEditPage.php:174
 msgid "Name is required."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:177
-#: src/Admin/Pages/TrackerSetupPage.php:203
+#: src/Admin/Pages/ServiceEditPage.php:178
+#: src/Admin/Pages/TrackerSetupPage.php:204
 msgid "Service ID: lowercase letters, digits, \"-\", \"_\" and \".\" only."
 msgstr ""
 
 #. translators: %s: service ID
-#: src/Admin/Pages/ServiceEditPage.php:179
+#: src/Admin/Pages/ServiceEditPage.php:180
 #, php-format
 msgid "A service with the ID \"%s\" already exists."
 msgstr ""
 
-#: src/Admin/Pages/ServiceEditPage.php:183
+#: src/Admin/Pages/ServiceEditPage.php:184
 msgid "Select at least one purpose."
 msgstr ""
 
 #. translators: %s: the origin as entered
-#: src/Admin/Pages/ServiceEditPage.php:187
+#: src/Admin/Pages/ServiceEditPage.php:188
 #, php-format
 msgid "Origin \"%s\" is not a host (e.g. www.example.com, *.example.com or host/path/)."
 msgstr ""
 
 #. translators: %s: the cookie as entered
-#: src/Admin/Pages/ServiceEditPage.php:193
+#: src/Admin/Pages/ServiceEditPage.php:194
 #, php-format
 msgid "Cookie \"%s\" is neither a cookie name nor a valid /regular expression/."
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:33
+#: src/Admin/Pages/ServicesPage.php:34
 msgid "Service deleted."
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:36
+#: src/Admin/Pages/ServicesPage.php:37
 msgid "Library update applied."
 msgstr ""
 
 #. translators: %d: number of services
-#: src/Admin/Pages/ServicesPage.php:45
+#: src/Admin/Pages/ServicesPage.php:46
 #, php-format
 msgid "Library update applied to %d service."
 msgid_plural "Library update applied to %d services."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Pages/ServicesPage.php:60
+#: src/Admin/Pages/ServicesPage.php:61
 msgid "Add New"
 msgstr ""
 
 #. translators: %d: number of services
-#: src/Admin/Pages/ServicesPage.php:65
+#: src/Admin/Pages/ServicesPage.php:66
 #, php-format
 msgid "The bundled library has newer data for %d adopted service (matching rules or vendor information)."
 msgid_plural "The bundled library has newer data for %d adopted services (matching rules or vendor information)."
@@ -641,334 +641,334 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of services
-#: src/Admin/Pages/ServicesPage.php:66
+#: src/Admin/Pages/ServicesPage.php:67
 msgid "Apply all"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:74
+#: src/Admin/Pages/ServicesPage.php:75
 msgid "Source"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:79
+#: src/Admin/Pages/ServicesPage.php:80
 msgid "No services yet. Browse the Library tab to adopt services."
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:85
+#: src/Admin/Pages/ServicesPage.php:86
 msgid "Custom"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:86
+#: src/Admin/Pages/ServicesPage.php:87
 msgid "From Library"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:87
+#: src/Admin/Pages/ServicesPage.php:88
 msgid "Orphaned"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:98
+#: src/Admin/Pages/ServicesPage.php:99
 msgid "Required"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:101
+#: src/Admin/Pages/ServicesPage.php:102
 msgid "Library update available"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:107
+#: src/Admin/Pages/ServicesPage.php:108
 msgid "Apply library update"
 msgstr ""
 
-#: src/Admin/Pages/ServicesPage.php:109
+#: src/Admin/Pages/ServicesPage.php:110
 msgid "Delete this service?"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:74
+#: src/Admin/Pages/SettingsPage.php:75
 msgid "SimpleCMP Settings"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:75
+#: src/Admin/Pages/SettingsPage.php:76
 msgid "Settings in this section are banner-content (DSGVO-relevant) and override YAML/deployment defaults when confirmed."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:78
+#: src/Admin/Pages/SettingsPage.php:79
 msgid "Settings saved."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:82
+#: src/Admin/Pages/SettingsPage.php:83
 msgid "No privacy policy URL: the banner shows no link to your privacy policy, which the GDPR requires before consent is asked for. Enter it below or set a privacy policy page under Settings → Privacy."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:89
+#: src/Admin/Pages/SettingsPage.php:90
 msgid "Enable SimpleCMP"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:90
+#: src/Admin/Pages/SettingsPage.php:91
 msgid "Storage Name"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:91
+#: src/Admin/Pages/SettingsPage.php:92
 msgid "Consent cookie lifetime (days)"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:92
+#: src/Admin/Pages/SettingsPage.php:93
 msgid "Privacy Policy URL"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:93
+#: src/Admin/Pages/SettingsPage.php:94
 msgid "Imprint URL"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:94
+#: src/Admin/Pages/SettingsPage.php:95
 msgid "Floating Trigger Label"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:95
+#: src/Admin/Pages/SettingsPage.php:96
 msgid "Respect GPC Signal"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:96
+#: src/Admin/Pages/SettingsPage.php:97
 msgid "Default Consent Regime"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:97
+#: src/Admin/Pages/SettingsPage.php:98
 msgid "Hide \"Decline All\""
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:98
+#: src/Admin/Pages/SettingsPage.php:99
 msgid "Universal Blocking"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:99
+#: src/Admin/Pages/SettingsPage.php:100
 msgid "Block Third-Party Stylesheets"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:100
+#: src/Admin/Pages/SettingsPage.php:101
 msgid "Universal Blocking Allowlist"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:100
+#: src/Admin/Pages/SettingsPage.php:101
 msgid "one host per line, e.g. cdn.example.com"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:103
+#: src/Admin/Pages/SettingsPage.php:104
 msgid "Save Settings"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:107
+#: src/Admin/Pages/SettingsPage.php:108
 msgid "Uninstall"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:112
+#: src/Admin/Pages/SettingsPage.php:113
 msgid "Delete all SimpleCMP data when the plugin is deleted"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:113
+#: src/Admin/Pages/SettingsPage.php:114
 msgid "Off by default. The consent log is your proof of consent (Art. 7(1) GDPR); deleting it removes that proof for all past visitors. Export what you need first."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:114
+#: src/Admin/Pages/SettingsPage.php:115
 msgid "Save"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:118
+#: src/Admin/Pages/SettingsPage.php:119
 msgid "Bridge Secret"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:119
+#: src/Admin/Pages/SettingsPage.php:120
 msgid "HMAC secret for CMS-bridge webhook authentication."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:124
+#: src/Admin/Pages/SettingsPage.php:125
 msgid "No bridge secret configured. Webhook endpoints are unauthenticated."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:126
+#: src/Admin/Pages/SettingsPage.php:127
 msgid "Generate Bridge Secret"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:131
+#: src/Admin/Pages/SettingsPage.php:132
 msgid "Bridge secret generated successfully."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:151
+#: src/Admin/Pages/SettingsPage.php:152
 msgid "How long a decision is remembered. 120 days is common; more than 13 months is not recommended by EU supervisory authorities."
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:53
+#: src/Admin/Pages/ThemeDesignerPage.php:54
 msgid "Top Left"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:54
+#: src/Admin/Pages/ThemeDesignerPage.php:55
 msgid "Top Center"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:55
+#: src/Admin/Pages/ThemeDesignerPage.php:56
 msgid "Top Right"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:56
+#: src/Admin/Pages/ThemeDesignerPage.php:57
 msgid "Center Left"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:57
+#: src/Admin/Pages/ThemeDesignerPage.php:58
 msgid "Center"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:58
+#: src/Admin/Pages/ThemeDesignerPage.php:59
 msgid "Center Right"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:59
+#: src/Admin/Pages/ThemeDesignerPage.php:60
 msgid "Bottom Left"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:60
+#: src/Admin/Pages/ThemeDesignerPage.php:61
 msgid "Bottom Center"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:61
+#: src/Admin/Pages/ThemeDesignerPage.php:62
 msgid "Bottom Right"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:62
+#: src/Admin/Pages/ThemeDesignerPage.php:63
 msgid "Top, full width"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:63
+#: src/Admin/Pages/ThemeDesignerPage.php:64
 msgid "Bottom, full width"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:70
+#: src/Admin/Pages/ThemeDesignerPage.php:71
 msgid "Theme saved."
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:73
+#: src/Admin/Pages/ThemeDesignerPage.php:74
 msgid "Theme reset to defaults."
 msgstr ""
 
 #. translators: %s: contrast ratio, e.g. 2.9
-#: src/Admin/Pages/ThemeDesignerPage.php:80
+#: src/Admin/Pages/ThemeDesignerPage.php:81
 #, php-format
 msgid "The brand colour has a contrast of only %s:1 against white button text. WCAG AA requires 4.5:1 — choose a darker colour."
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:88
+#: src/Admin/Pages/ThemeDesignerPage.php:89
 msgid "CSS Framework Preset"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:95
+#: src/Admin/Pages/ThemeDesignerPage.php:96
 msgid "Brand Color"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:99
+#: src/Admin/Pages/ThemeDesignerPage.php:100
 msgid "Surface Color"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:103
+#: src/Admin/Pages/ThemeDesignerPage.php:104
 msgid "Banner Position"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:110
+#: src/Admin/Pages/ThemeDesignerPage.php:111
 msgid "Address Tone"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:117
+#: src/Admin/Pages/ThemeDesignerPage.php:118
 msgid "Save Theme"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:124
+#: src/Admin/Pages/ThemeDesignerPage.php:125
 msgid "Reset to default theme settings."
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:125
+#: src/Admin/Pages/ThemeDesignerPage.php:126
 msgid "Reset to Defaults"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:31
+#: src/Admin/Pages/TrackerSetupPage.php:32
 msgid "Tracker saved."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:44
+#: src/Admin/Pages/TrackerSetupPage.php:45
 msgid "Tracker deleted."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:51
+#: src/Admin/Pages/TrackerSetupPage.php:52
 msgid "Add Tracker"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:69
+#: src/Admin/Pages/TrackerSetupPage.php:70
 msgid "Config"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:74
+#: src/Admin/Pages/TrackerSetupPage.php:75
 msgid "No trackers configured."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:85
+#: src/Admin/Pages/TrackerSetupPage.php:86
 msgid "Not in the service registry: visitors cannot consent, the tracker never loads."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:103
+#: src/Admin/Pages/TrackerSetupPage.php:104
 msgid "Tracker Type"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:113
+#: src/Admin/Pages/TrackerSetupPage.php:114
 msgid "default for the tracker type"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:114
+#: src/Admin/Pages/TrackerSetupPage.php:115
 msgid "The service visitors consent to. Leave empty for the default (e.g. google-analytics). A missing service is adopted from the library or created."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:117
+#: src/Admin/Pages/TrackerSetupPage.php:118
 msgid "Measurement ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:121
+#: src/Admin/Pages/TrackerSetupPage.php:122
 msgid "Container ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:125
+#: src/Admin/Pages/TrackerSetupPage.php:126
 msgid "Matomo URL"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:127
+#: src/Admin/Pages/TrackerSetupPage.php:128
 msgid "Site ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:131
+#: src/Admin/Pages/TrackerSetupPage.php:132
 msgid "Pixel ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:135
+#: src/Admin/Pages/TrackerSetupPage.php:136
 msgid "Tag ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:140
+#: src/Admin/Pages/TrackerSetupPage.php:141
 msgid "Save Tracker"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:179
+#: src/Admin/Pages/TrackerSetupPage.php:180
 msgid "Unknown tracker type."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:188
+#: src/Admin/Pages/TrackerSetupPage.php:189
 msgid "Matomo URL: the https:// address of your Matomo installation, without matomo.php."
 msgstr ""
 
 #. translators: 1: the value as entered, 2: field name
-#: src/Admin/Pages/TrackerSetupPage.php:193
+#: src/Admin/Pages/TrackerSetupPage.php:194
 #, php-format
 msgid "\"%1$s\" is not a valid %2$s."
 msgstr ""
 
 #. translators: %s: service ID
-#: src/Admin/Pages/TrackerSetupPage.php:222
+#: src/Admin/Pages/TrackerSetupPage.php:223
 #, php-format
 msgid "Service \"%s\" was adopted from the library."
 msgstr ""
 
 #. translators: %s: service ID
-#: src/Admin/Pages/TrackerSetupPage.php:236
+#: src/Admin/Pages/TrackerSetupPage.php:237
 #, php-format
 msgid "Service \"%s\" was created; review its details under Services."
 msgstr ""

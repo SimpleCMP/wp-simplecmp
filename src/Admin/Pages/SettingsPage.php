@@ -72,64 +72,64 @@ class SettingsPage
         $active = $activeRow ? json_decode($activeRow->active_json, true) : [];
 
         echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('SimpleCMP Settings', 'wp-simplecmp') . '</h1>';
-        echo '<p class="description">' . esc_html__('Settings in this section are banner-content (DSGVO-relevant) and override YAML/deployment defaults when confirmed.', 'wp-simplecmp') . '</p>';
+        echo '<h1>' . esc_html__('SimpleCMP Settings', 'simplecmp') . '</h1>';
+        echo '<p class="description">' . esc_html__('Settings in this section are banner-content (DSGVO-relevant) and override YAML/deployment defaults when confirmed.', 'simplecmp') . '</p>';
 
         if ($saved) {
-            echo '<div class="notice notice-success"><p>' . esc_html__('Settings saved.', 'wp-simplecmp') . '</p></div>';
+            echo '<div class="notice notice-success"><p>' . esc_html__('Settings saved.', 'simplecmp') . '</p></div>';
         }
 
         if (trim((string) $resolver->get('simplecmp_privacy_policy_url', '')) === '' && get_privacy_policy_url() === '') {
-            echo '<div class="notice notice-warning inline"><p>' . esc_html__('No privacy policy URL: the banner shows no link to your privacy policy, which the GDPR requires before consent is asked for. Enter it below or set a privacy policy page under Settings → Privacy.', 'wp-simplecmp') . '</p></div>';
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__('No privacy policy URL: the banner shows no link to your privacy policy, which the GDPR requires before consent is asked for. Enter it below or set a privacy policy page under Settings → Privacy.', 'simplecmp') . '</p></div>';
         }
 
         echo '<form method="post">';
         wp_nonce_field('simplecmp_settings_save');
         echo '<table class="form-table">';
 
-        self::field('enabled', __('Enable SimpleCMP', 'wp-simplecmp'), 'checkbox', $active);
-        self::field('storage_name', __('Storage Name', 'wp-simplecmp'), 'text', $active, 'simplecmp-default');
-        self::field('cookie_expires_after_days', __('Consent cookie lifetime (days)', 'wp-simplecmp'), 'number', $active, '120');
-        self::field('privacy_policy_url', __('Privacy Policy URL', 'wp-simplecmp'), 'url', $active);
-        self::field('imprint_url', __('Imprint URL', 'wp-simplecmp'), 'url', $active);
-        self::field('floating_trigger_label', __('Floating Trigger Label', 'wp-simplecmp'), 'text', $active);
-        self::field('respect_gpc', __('Respect GPC Signal', 'wp-simplecmp'), 'checkbox', $active);
-        self::field('regime_default', __('Default Consent Regime', 'wp-simplecmp'), 'select', $active, null, ['opt-in' => 'Opt-in (GDPR)', 'opt-out' => 'Opt-out (CCPA)', 'none' => 'None']);
-        self::field('hide_decline_all', __('Hide "Decline All"', 'wp-simplecmp'), 'checkbox', $active);
-        self::field('universal_blocking_enabled', __('Universal Blocking', 'wp-simplecmp'), 'checkbox', $active);
-        self::field('universal_blocking_block_stylesheets', __('Block Third-Party Stylesheets', 'wp-simplecmp'), 'checkbox', $active);
-        self::field('universal_blocking_allowlist', __('Universal Blocking Allowlist', 'wp-simplecmp'), 'textarea', $active, '', null, __('one host per line, e.g. cdn.example.com', 'wp-simplecmp'));
+        self::field('enabled', __('Enable SimpleCMP', 'simplecmp'), 'checkbox', $active);
+        self::field('storage_name', __('Storage Name', 'simplecmp'), 'text', $active, 'simplecmp-default');
+        self::field('cookie_expires_after_days', __('Consent cookie lifetime (days)', 'simplecmp'), 'number', $active, '120');
+        self::field('privacy_policy_url', __('Privacy Policy URL', 'simplecmp'), 'url', $active);
+        self::field('imprint_url', __('Imprint URL', 'simplecmp'), 'url', $active);
+        self::field('floating_trigger_label', __('Floating Trigger Label', 'simplecmp'), 'text', $active);
+        self::field('respect_gpc', __('Respect GPC Signal', 'simplecmp'), 'checkbox', $active);
+        self::field('regime_default', __('Default Consent Regime', 'simplecmp'), 'select', $active, null, ['opt-in' => 'Opt-in (GDPR)', 'opt-out' => 'Opt-out (CCPA)', 'none' => 'None']);
+        self::field('hide_decline_all', __('Hide "Decline All"', 'simplecmp'), 'checkbox', $active);
+        self::field('universal_blocking_enabled', __('Universal Blocking', 'simplecmp'), 'checkbox', $active);
+        self::field('universal_blocking_block_stylesheets', __('Block Third-Party Stylesheets', 'simplecmp'), 'checkbox', $active);
+        self::field('universal_blocking_allowlist', __('Universal Blocking Allowlist', 'simplecmp'), 'textarea', $active, '', null, __('one host per line, e.g. cdn.example.com', 'simplecmp'));
 
         echo '</table>';
-        submit_button(__('Save Settings', 'wp-simplecmp'));
+        submit_button(__('Save Settings', 'simplecmp'));
         echo '</form>';
 
         // Uninstall behaviour (read by uninstall.php)
-        echo '<h2>' . esc_html__('Uninstall', 'wp-simplecmp') . '</h2>';
+        echo '<h2>' . esc_html__('Uninstall', 'simplecmp') . '</h2>';
         echo '<form method="post">';
         wp_nonce_field('simplecmp_uninstall_save');
         echo '<p><label><input type="checkbox" name="delete_data_on_uninstall" value="1"'
             . checked(get_option('simplecmp_delete_data_on_uninstall'), '1', false) . '> '
-            . esc_html__('Delete all SimpleCMP data when the plugin is deleted', 'wp-simplecmp') . '</label></p>';
-        echo '<p class="description">' . esc_html__('Off by default. The consent log is your proof of consent (Art. 7(1) GDPR); deleting it removes that proof for all past visitors. Export what you need first.', 'wp-simplecmp') . '</p>';
-        submit_button(__('Save', 'wp-simplecmp'), 'secondary');
+            . esc_html__('Delete all SimpleCMP data when the plugin is deleted', 'simplecmp') . '</label></p>';
+        echo '<p class="description">' . esc_html__('Off by default. The consent log is your proof of consent (Art. 7(1) GDPR); deleting it removes that proof for all past visitors. Export what you need first.', 'simplecmp') . '</p>';
+        submit_button(__('Save', 'simplecmp'), 'secondary');
         echo '</form>';
 
         // Generate bridge secret
-        echo '<h2>' . esc_html__('Bridge Secret', 'wp-simplecmp') . '</h2>';
-        echo '<p class="description">' . esc_html__('HMAC secret for CMS-bridge webhook authentication.', 'wp-simplecmp') . '</p>';
+        echo '<h2>' . esc_html__('Bridge Secret', 'simplecmp') . '</h2>';
+        echo '<p class="description">' . esc_html__('HMAC secret for CMS-bridge webhook authentication.', 'simplecmp') . '</p>';
         $secret = get_option('simplecmp_bridge_secret', '');
         if ($secret) {
             echo '<p><code>' . esc_html(substr($secret, 0, 8)) . '... (64 chars)</code></p>';
         } else {
-            echo '<p style="color:red">' . esc_html__('No bridge secret configured. Webhook endpoints are unauthenticated.', 'wp-simplecmp') . '</p>';
+            echo '<p style="color:red">' . esc_html__('No bridge secret configured. Webhook endpoints are unauthenticated.', 'simplecmp') . '</p>';
         }
-        echo '<p><a href="' . esc_url(wp_nonce_url(admin_url('admin.php?page=simplecmp-settings&action=generate_secret'), 'simplecmp_generate_secret')) . '" class="button">' . esc_html__('Generate Bridge Secret', 'wp-simplecmp') . '</a></p>';
+        echo '<p><a href="' . esc_url(wp_nonce_url(admin_url('admin.php?page=simplecmp-settings&action=generate_secret'), 'simplecmp_generate_secret')) . '" class="button">' . esc_html__('Generate Bridge Secret', 'simplecmp') . '</a></p>';
 
         if (Request::get('action') === 'generate_secret' && wp_verify_nonce(Request::get('_wpnonce'), 'simplecmp_generate_secret')) {
             $provider = new \SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider();
             $newSecret = $provider->generate();
-            echo '<div class="notice notice-success"><p>' . esc_html__('Bridge secret generated successfully.', 'wp-simplecmp') . '</p></div>';
+            echo '<div class="notice notice-success"><p>' . esc_html__('Bridge secret generated successfully.', 'simplecmp') . '</p></div>';
             echo '<p><code>' . esc_html(substr($newSecret, 0, 4) . '...' . substr($newSecret, -4)) . '</code></p>';
         }
 
@@ -149,7 +149,7 @@ class SettingsPage
                 break;
             case 'number':
                 echo '<input type="number" min="1" max="395" name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" value="' . esc_attr((string) $value) . '" class="small-text">';
-                echo ' <span class="description">' . esc_html__('How long a decision is remembered. 120 days is common; more than 13 months is not recommended by EU supervisory authorities.', 'wp-simplecmp') . '</span>';
+                echo ' <span class="description">' . esc_html__('How long a decision is remembered. 120 days is common; more than 13 months is not recommended by EU supervisory authorities.', 'simplecmp') . '</span>';
                 break;
             case 'text':
             case 'url':

@@ -17,15 +17,15 @@ class AuskunftPage
             $site = Request::post('site', 'default');
 
             if (empty($rawUuid)) {
-                $error = __('Visitor UUID is required.', 'wp-simplecmp');
+                $error = __('Visitor UUID is required.', 'simplecmp');
             } else {
                 $results = (new VisitorAuskunftService())->query($site, strtolower(trim($rawUuid)));
             }
         }
 
         echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('DSGVO Art. 15 — Auskunft', 'wp-simplecmp') . '</h1>';
-        echo '<p class="description">' . esc_html__('Admin-mediated visitor data lookup. The visitor provides their UUID from localStorage, the server pseudonymizes it with the same key as the consent log.', 'wp-simplecmp') . '</p>';
+        echo '<h1>' . esc_html__('DSGVO Art. 15 — Auskunft', 'simplecmp') . '</h1>';
+        echo '<p class="description">' . esc_html__('Admin-mediated visitor data lookup. The visitor provides their UUID from localStorage, the server pseudonymizes it with the same key as the consent log.', 'simplecmp') . '</p>';
 
         if ($error) {
             echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
@@ -34,32 +34,32 @@ class AuskunftPage
         echo '<form method="post">';
         wp_nonce_field('simplecmp_auskunft');
         echo '<table class="form-table">';
-        echo '<tr><th><label for="visitor_uuid">' . esc_html__('Visitor UUID', 'wp-simplecmp') . '</label></th><td>';
+        echo '<tr><th><label for="visitor_uuid">' . esc_html__('Visitor UUID', 'simplecmp') . '</label></th><td>';
         echo '<input type="text" name="visitor_uuid" id="visitor_uuid" value="" class="regular-text" placeholder="00000000-0000-0000-0000-000000000000">';
-        echo '<p class="description">' . esc_html__('From the browser localStorage: simplecmp-<site>-visitor-uuid', 'wp-simplecmp') . '</p>';
+        echo '<p class="description">' . esc_html__('From the browser localStorage: simplecmp-<site>-visitor-uuid', 'simplecmp') . '</p>';
         echo '</td></tr>';
 
-        echo '<tr><th><label for="site">' . esc_html__('Site', 'wp-simplecmp') . '</label></th><td>';
+        echo '<tr><th><label for="site">' . esc_html__('Site', 'simplecmp') . '</label></th><td>';
         echo '<input type="text" name="site" id="site" value="default" class="regular-text">';
         echo '</td></tr>';
         echo '</table>';
-        submit_button(__('Lookup', 'wp-simplecmp'));
+        submit_button(__('Lookup', 'simplecmp'));
         echo '</form>';
 
         if ($results) {
-            echo '<h2>' . esc_html__('Results', 'wp-simplecmp') . '</h2>';
-            echo '<p>' . esc_html__('Visitor Hash:', 'wp-simplecmp') . ' <code>' . esc_html($results['visitor_hash']) . '</code></p>';
+            echo '<h2>' . esc_html__('Results', 'simplecmp') . '</h2>';
+            echo '<p>' . esc_html__('Visitor Hash:', 'simplecmp') . ' <code>' . esc_html($results['visitor_hash']) . '</code></p>';
 
-            echo '<h3>' . sprintf(/* translators: %d: number of consent decisions */ esc_html__('Decisions (%d)', 'wp-simplecmp'), count($results['decisions'])) . '</h3>';
+            echo '<h3>' . sprintf(/* translators: %d: number of consent decisions */ esc_html__('Decisions (%d)', 'simplecmp'), count($results['decisions'])) . '</h3>';
             if (empty($results['decisions'])) {
-                echo '<p>' . esc_html__('No decisions found for this visitor on this site.', 'wp-simplecmp') . '</p>';
+                echo '<p>' . esc_html__('No decisions found for this visitor on this site.', 'simplecmp') . '</p>';
             } else {
                 echo '<table class="wp-list-table widefat fixed striped">';
                 echo '<thead><tr>';
-                echo '<th>' . esc_html__('Date', 'wp-simplecmp') . '</th>';
-                echo '<th>' . esc_html__('Type', 'wp-simplecmp') . '</th>';
-                echo '<th>' . esc_html__('Version Hash', 'wp-simplecmp') . '</th>';
-                echo '<th>' . esc_html__('Browser', 'wp-simplecmp') . '</th>';
+                echo '<th>' . esc_html__('Date', 'simplecmp') . '</th>';
+                echo '<th>' . esc_html__('Type', 'simplecmp') . '</th>';
+                echo '<th>' . esc_html__('Version Hash', 'simplecmp') . '</th>';
+                echo '<th>' . esc_html__('Browser', 'simplecmp') . '</th>';
                 echo '</tr></thead><tbody>';
                 foreach ($results['decisions'] as $d) {
                     echo '<tr>';
@@ -72,7 +72,7 @@ class AuskunftPage
                 echo '</tbody></table>';
             }
 
-            echo '<h3>' . sprintf(/* translators: %d: number of configuration snapshots */ esc_html__('Referenced Snapshots (%d)', 'wp-simplecmp'), count($results['snapshots'])) . '</h3>';
+            echo '<h3>' . sprintf(/* translators: %d: number of configuration snapshots */ esc_html__('Referenced Snapshots (%d)', 'simplecmp'), count($results['snapshots'])) . '</h3>';
             foreach ($results['snapshots'] as $snap) {
                 $canonical = json_decode($snap->canonical_json, true);
                 echo '<details>';

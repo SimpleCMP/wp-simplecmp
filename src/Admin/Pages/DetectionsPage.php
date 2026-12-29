@@ -46,14 +46,14 @@ class DetectionsPage
         $totalPages = ceil($total / $perPage);
 
         echo '<div class="wrap">';
-        echo '<h1 class="wp-heading-inline">' . esc_html__('Detections', 'wp-simplecmp') . '</h1>';
-        echo '<a href="' . esc_url(admin_url('admin.php?page=simplecmp&action=discover')) . '" class="page-title-action">' . esc_html__('Discover Trackers', 'wp-simplecmp') . '</a>';
+        echo '<h1 class="wp-heading-inline">' . esc_html__('Detections', 'simplecmp') . '</h1>';
+        echo '<a href="' . esc_url(admin_url('admin.php?page=simplecmp&action=discover')) . '" class="page-title-action">' . esc_html__('Discover Trackers', 'simplecmp') . '</a>';
         echo '<hr class="wp-header-end">';
 
         // Filter tabs
         $filters = [
-            'pending' => __('Pending', 'wp-simplecmp'),
-            'dismissed' => __('Dismissed', 'wp-simplecmp'),
+            'pending' => __('Pending', 'simplecmp'),
+            'dismissed' => __('Dismissed', 'simplecmp'),
         ];
         echo '<ul class="subsubsub">';
         foreach ($filters as $key => $label) {
@@ -70,21 +70,21 @@ class DetectionsPage
         echo '<div class="tablenav top">';
         echo '<div class="alignleft actions bulkactions">';
         echo '<select name="bulk_action">';
-        echo '<option value="">' . esc_html__('Bulk Actions', 'wp-simplecmp') . '</option>';
+        echo '<option value="">' . esc_html__('Bulk Actions', 'simplecmp') . '</option>';
         if ($filter === 'pending') {
-            echo '<option value="bulk_dismiss">' . esc_html__('Dismiss', 'wp-simplecmp') . '</option>';
+            echo '<option value="bulk_dismiss">' . esc_html__('Dismiss', 'simplecmp') . '</option>';
         } else {
-            echo '<option value="bulk_undismiss">' . esc_html__('Restore', 'wp-simplecmp') . '</option>';
-            echo '<option value="bulk_purge">' . esc_html__('Delete Permanently', 'wp-simplecmp') . '</option>';
+            echo '<option value="bulk_undismiss">' . esc_html__('Restore', 'simplecmp') . '</option>';
+            echo '<option value="bulk_purge">' . esc_html__('Delete Permanently', 'simplecmp') . '</option>';
         }
         echo '</select>';
-        submit_button(__('Apply', 'wp-simplecmp'), 'secondary', 'do_bulk', false);
+        submit_button(__('Apply', 'simplecmp'), 'secondary', 'do_bulk', false);
         echo '</div>';
 
         // Pagination
         if ($totalPages > 1) {
             echo '<div class="tablenav-pages">';
-            echo '<span class="displaying-num">' . esc_html(sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'wp-simplecmp'), number_format_i18n($total))) . '</span>';
+            echo '<span class="displaying-num">' . esc_html(sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'simplecmp'), number_format_i18n($total))) . '</span>';
             for ($i = 1; $i <= $totalPages; $i++) {
                 $cls = $i === $page ? 'current' : '';
                 echo '<a class="page-numbers ' . esc_attr($cls) . '" href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$filter}&paged={$i}")) . '">' . (int) $i . '</a>';
@@ -96,27 +96,27 @@ class DetectionsPage
         echo '<table class="wp-list-table widefat fixed striped">';
         echo '<thead><tr>';
         echo '<td class="manage-column column-cb check-column"><input type="checkbox"></td>';
-        echo '<th>' . esc_html__('State', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Identifier', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Kind', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Origin', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Page', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Occurrences', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Last Seen', 'wp-simplecmp') . '</th>';
-        echo '<th>' . esc_html__('Actions', 'wp-simplecmp') . '</th>';
+        echo '<th>' . esc_html__('State', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Identifier', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Kind', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Origin', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Page', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Occurrences', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Last Seen', 'simplecmp') . '</th>';
+        echo '<th>' . esc_html__('Actions', 'simplecmp') . '</th>';
         echo '</tr></thead><tbody>';
 
         if (empty($detections)) {
-            echo '<tr><td colspan="9">' . esc_html__('No detections found.', 'wp-simplecmp') . '</td></tr>';
+            echo '<tr><td colspan="9">' . esc_html__('No detections found.', 'simplecmp') . '</td></tr>';
         }
 
         foreach ($detections as $detection) {
             $state = $presenter->determineState($detection);
             $stateLabel = [
-                'curated' => __('Curated', 'wp-simplecmp'),
-                'recognised' => __('Recognised', 'wp-simplecmp'),
-                'unknown' => __('Unknown', 'wp-simplecmp'),
-                'dismissed' => __('Dismissed', 'wp-simplecmp'),
+                'curated' => __('Curated', 'simplecmp'),
+                'recognised' => __('Recognised', 'simplecmp'),
+                'unknown' => __('Unknown', 'simplecmp'),
+                'dismissed' => __('Dismissed', 'simplecmp'),
             ][$state] ?? $state;
 
             $stateClass = 'state-' . $state;
@@ -133,16 +133,16 @@ class DetectionsPage
             echo '<td>';
 
             if ($state === 'recognised') {
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=approve&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Approve', 'wp-simplecmp') . '</a> ';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=approve&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Approve', 'simplecmp') . '</a> ';
             }
             if ($state === 'unknown') {
-                echo '<a href="' . esc_url(admin_url("admin.php?page=simplecmp-services&action=new&detection={$detection->id}")) . '" class="button button-small">' . esc_html__('Curate', 'wp-simplecmp') . '</a> ';
+                echo '<a href="' . esc_url(admin_url("admin.php?page=simplecmp-services&action=new&detection={$detection->id}")) . '" class="button button-small">' . esc_html__('Curate', 'simplecmp') . '</a> ';
             }
             if ($state !== 'dismissed') {
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=dismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Dismiss', 'wp-simplecmp') . '</a>';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=dismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Dismiss', 'simplecmp') . '</a>';
             } else {
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=undismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Restore', 'wp-simplecmp') . '</a> ';
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=purge&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small" onclick="return confirm(\'' . esc_js(__('Delete permanently?', 'wp-simplecmp')) . '\')">' . esc_html__('Delete', 'wp-simplecmp') . '</a>';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=undismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Restore', 'simplecmp') . '</a> ';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=purge&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small" onclick="return confirm(\'' . esc_js(__('Delete permanently?', 'simplecmp')) . '\')">' . esc_html__('Delete', 'simplecmp') . '</a>';
             }
 
             echo '</td></tr>';

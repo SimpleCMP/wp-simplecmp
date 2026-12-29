@@ -51,34 +51,34 @@ class ThemeDesignerPage
 
         $presets = ['default' => 'Default', 'bootstrap5' => 'Bootstrap 5', 'tailwind' => 'Tailwind', 'bulma' => 'Bulma', 'pico' => 'Pico'];
         $positions = [
-            'top-left' => __('Top Left', 'wp-simplecmp'),
-            'top-center' => __('Top Center', 'wp-simplecmp'),
-            'top-right' => __('Top Right', 'wp-simplecmp'),
-            'middle-left' => __('Center Left', 'wp-simplecmp'),
-            'middle-center' => __('Center', 'wp-simplecmp'),
-            'middle-right' => __('Center Right', 'wp-simplecmp'),
-            'bottom-left' => __('Bottom Left', 'wp-simplecmp'),
-            'bottom-center' => __('Bottom Center', 'wp-simplecmp'),
-            'bottom-right' => __('Bottom Right', 'wp-simplecmp'),
-            'top-full' => __('Top, full width', 'wp-simplecmp'),
-            'bottom-full' => __('Bottom, full width', 'wp-simplecmp'),
+            'top-left' => __('Top Left', 'simplecmp'),
+            'top-center' => __('Top Center', 'simplecmp'),
+            'top-right' => __('Top Right', 'simplecmp'),
+            'middle-left' => __('Center Left', 'simplecmp'),
+            'middle-center' => __('Center', 'simplecmp'),
+            'middle-right' => __('Center Right', 'simplecmp'),
+            'bottom-left' => __('Bottom Left', 'simplecmp'),
+            'bottom-center' => __('Bottom Center', 'simplecmp'),
+            'bottom-right' => __('Bottom Right', 'simplecmp'),
+            'top-full' => __('Top, full width', 'simplecmp'),
+            'bottom-full' => __('Bottom, full width', 'simplecmp'),
         ];
 
         echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('Theme Designer', 'wp-simplecmp') . '</h1>';
+        echo '<h1>' . esc_html__('Theme Designer', 'simplecmp') . '</h1>';
 
         if ($saved) {
-            echo '<div class="notice notice-success"><p>' . esc_html__('Theme saved.', 'wp-simplecmp') . '</p></div>';
+            echo '<div class="notice notice-success"><p>' . esc_html__('Theme saved.', 'simplecmp') . '</p></div>';
         }
         if ($reset) {
-            echo '<div class="notice notice-info"><p>' . esc_html__('Theme reset to defaults.', 'wp-simplecmp') . '</p></div>';
+            echo '<div class="notice notice-info"><p>' . esc_html__('Theme reset to defaults.', 'simplecmp') . '</p></div>';
         }
 
         // Buttons in the brand colour carry white text: warn below WCAG AA.
         if ($theme && ThemeStyles::contrast($brandColor, '#ffffff') < 4.5) {
             echo '<div class="notice notice-warning"><p>' . esc_html(sprintf(
                 /* translators: %s: contrast ratio, e.g. 2.9 */
-                __('The brand colour has a contrast of only %s:1 against white button text. WCAG AA requires 4.5:1 — choose a darker colour.', 'wp-simplecmp'),
+                __('The brand colour has a contrast of only %s:1 against white button text. WCAG AA requires 4.5:1 — choose a darker colour.', 'simplecmp'),
                 number_format_i18n(ThemeStyles::contrast($brandColor, '#ffffff'), 1)
             )) . '</p></div>';
         }
@@ -86,44 +86,44 @@ class ThemeDesignerPage
         echo '<form method="post">';
         wp_nonce_field('simplecmp_theme_save');
         echo '<table class="form-table">';
-        echo '<tr><th>' . esc_html__('CSS Framework Preset', 'wp-simplecmp') . '</th><td>';
+        echo '<tr><th>' . esc_html__('CSS Framework Preset', 'simplecmp') . '</th><td>';
         echo '<select name="preset">';
         foreach ($presets as $k => $label) {
             echo '<option value="' . esc_attr($k) . '"' . selected($preset, $k, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select></td></tr>';
 
-        echo '<tr><th>' . esc_html__('Brand Color', 'wp-simplecmp') . '</th><td>';
+        echo '<tr><th>' . esc_html__('Brand Color', 'simplecmp') . '</th><td>';
         echo '<input type="color" name="brand_color" value="' . esc_attr($brandColor) . '">';
         echo '</td></tr>';
 
-        echo '<tr><th>' . esc_html__('Surface Color', 'wp-simplecmp') . '</th><td>';
+        echo '<tr><th>' . esc_html__('Surface Color', 'simplecmp') . '</th><td>';
         echo '<input type="color" name="surface_color" value="' . esc_attr($surfaceColor) . '">';
         echo '</td></tr>';
 
-        echo '<tr><th>' . esc_html__('Banner Position', 'wp-simplecmp') . '</th><td>';
+        echo '<tr><th>' . esc_html__('Banner Position', 'simplecmp') . '</th><td>';
         echo '<select name="position">';
         foreach ($positions as $k => $label) {
             echo '<option value="' . esc_attr($k) . '"' . selected($position, $k, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select></td></tr>';
 
-        echo '<tr><th>' . esc_html__('Address Tone', 'wp-simplecmp') . '</th><td>';
+        echo '<tr><th>' . esc_html__('Address Tone', 'simplecmp') . '</th><td>';
         echo '<select name="tone">';
         echo '<option value="sie"' . selected($tone, 'sie', false) . '>Sie</option>';
         echo '<option value="du"' . selected($tone, 'du', false) . '>Du</option>';
         echo '</select></td></tr>';
 
         echo '</table>';
-        submit_button(__('Save Theme', 'wp-simplecmp'));
+        submit_button(__('Save Theme', 'simplecmp'));
         echo '</form>';
 
         // Reset button
         echo '<form method="post">';
         wp_nonce_field('simplecmp_theme_reset');
         echo '<input type="hidden" name="simplecmp_theme_action" value="reset">';
-        echo '<p>' . esc_html__('Reset to default theme settings.', 'wp-simplecmp') . '</p>';
-        submit_button(__('Reset to Defaults', 'wp-simplecmp'), 'delete');
+        echo '<p>' . esc_html__('Reset to default theme settings.', 'simplecmp') . '</p>';
+        submit_button(__('Reset to Defaults', 'simplecmp'), 'delete');
         echo '</form>';
 
         echo '</div>';

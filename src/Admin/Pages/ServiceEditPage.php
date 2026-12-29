@@ -26,7 +26,7 @@ final class ServiceEditPage
     {
         $service = $id ? $repo->findById($id) : null;
         if ($id && !$service) {
-            echo '<div class="notice notice-error"><p>' . esc_html__('Service not found.', 'wp-simplecmp') . '</p></div>';
+            echo '<div class="notice notice-error"><p>' . esc_html__('Service not found.', 'simplecmp') . '</p></div>';
             return false;
         }
 
@@ -51,7 +51,7 @@ final class ServiceEditPage
                     $service = $repo->findById($newId);
                 }
                 $values = self::valuesFromRow($service);
-                echo '<div class="notice notice-success"><p>' . esc_html__('Service saved.', 'wp-simplecmp') . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . esc_html__('Service saved.', 'simplecmp') . '</p></div>';
             }
         }
 
@@ -64,20 +64,20 @@ final class ServiceEditPage
             ? admin_url('admin.php?page=simplecmp-services&action=new')
             : admin_url('admin.php?page=simplecmp-services&action=edit&id=' . (int) $service->id);
 
-        echo '<h2>' . esc_html($isNew ? /* translators: %s: service name */ __('Add service', 'wp-simplecmp') : sprintf(__('Edit "%s"', 'wp-simplecmp'), $values['name'])) . '</h2>';
+        echo '<h2>' . esc_html($isNew ? /* translators: %s: service name */ __('Add service', 'simplecmp') : sprintf(__('Edit "%s"', 'simplecmp'), $values['name'])) . '</h2>';
         if (!$isNew && !empty($service->library_adopted_at)) {
-            echo '<p class="description">' . esc_html__('Adopted from the library. Changes here are kept; "Apply library update" on the services list only refreshes matching rules and vendor data.', 'wp-simplecmp') . '</p>';
+            echo '<p class="description">' . esc_html__('Adopted from the library. Changes here are kept; "Apply library update" on the services list only refreshes matching rules and vendor data.', 'simplecmp') . '</p>';
         }
 
         echo '<form method="post" action="' . esc_url($action) . '">';
         wp_nonce_field('simplecmp_service_edit');
         echo '<table class="form-table">';
 
-        self::row(__('Name', 'wp-simplecmp'), '<input type="text" name="name" class="regular-text" required value="' . esc_attr($values['name']) . '">');
+        self::row(__('Name', 'simplecmp'), '<input type="text" name="name" class="regular-text" required value="' . esc_attr($values['name']) . '">');
         self::row(
-            __('Service ID', 'wp-simplecmp'),
+            __('Service ID', 'simplecmp'),
             $isNew
-                ? '<input type="text" name="service_id" class="regular-text code" required pattern="[a-z0-9][a-z0-9._\-]*" value="' . esc_attr($values['service_id']) . '"><p class="description">' . esc_html__('Lowercase letters, digits, "-", "_" and ".". Visitors\' consent is stored under this ID; it cannot be changed later.', 'wp-simplecmp') . '</p>'
+                ? '<input type="text" name="service_id" class="regular-text code" required pattern="[a-z0-9][a-z0-9._\-]*" value="' . esc_attr($values['service_id']) . '"><p class="description">' . esc_html__('Lowercase letters, digits, "-", "_" and ".". Visitors\' consent is stored under this ID; it cannot be changed later.', 'simplecmp') . '</p>'
                 : '<code>' . esc_html($values['service_id']) . '</code>'
         );
 
@@ -86,34 +86,34 @@ final class ServiceEditPage
             $boxes .= '<label style="margin-right:1em"><input type="checkbox" name="purposes[]" value="' . esc_attr($purpose) . '"'
                 . checked(in_array($purpose, $values['purposes'], true), true, false) . '> ' . esc_html(self::purposeLabel($purpose)) . '</label>';
         }
-        self::row(__('Purposes', 'wp-simplecmp'), $boxes);
+        self::row(__('Purposes', 'simplecmp'), $boxes);
         self::row(
-            __('Technically necessary', 'wp-simplecmp'),
+            __('Technically necessary', 'simplecmp'),
             '<label><input type="checkbox" name="required" value="1"' . checked($values['required'], true, false) . '> '
-            . esc_html__('Always active, visitors cannot switch it off. Only for services the site cannot work without (Art. 5(3) ePrivacy, § 25(2) TDDDG).', 'wp-simplecmp') . '</label>'
+            . esc_html__('Always active, visitors cannot switch it off. Only for services the site cannot work without (Art. 5(3) ePrivacy, § 25(2) TDDDG).', 'simplecmp') . '</label>'
         );
-        self::row(__('Description', 'wp-simplecmp'), '<textarea name="description" rows="3" class="large-text">' . esc_textarea($values['description']) . '</textarea>');
+        self::row(__('Description', 'simplecmp'), '<textarea name="description" rows="3" class="large-text">' . esc_textarea($values['description']) . '</textarea>');
         self::row(
-            __('Origins', 'wp-simplecmp'),
+            __('Origins', 'simplecmp'),
             '<textarea name="origins" rows="4" class="large-text code" placeholder="www.example.com&#10;*.example-cdn.net&#10;www.google.com/maps/">' . esc_textarea(implode("\n", $values['origins'])) . '</textarea>'
-            . '<p class="description">' . esc_html__('One host per line. "*.example.com" includes subdomains, "host/path/" limits the match to a path. Content from these hosts is blocked until visitors consent to this service.', 'wp-simplecmp') . '</p>'
+            . '<p class="description">' . esc_html__('One host per line. "*.example.com" includes subdomains, "host/path/" limits the match to a path. Content from these hosts is blocked until visitors consent to this service.', 'simplecmp') . '</p>'
         );
         self::row(
-            __('Cookies', 'wp-simplecmp'),
+            __('Cookies', 'simplecmp'),
             '<textarea name="cookies" rows="4" class="large-text code" placeholder="_example_id&#10;/^_ex_[0-9]+$/">' . esc_textarea(implode("\n", $values['cookies'])) . '</textarea>'
-            . '<p class="description">' . esc_html__('One cookie name per line, or a regular expression between slashes.', 'wp-simplecmp') . '</p>'
+            . '<p class="description">' . esc_html__('One cookie name per line, or a regular expression between slashes.', 'simplecmp') . '</p>'
         );
-        self::row(__('Vendor', 'wp-simplecmp'), '<input type="text" name="vendor" class="regular-text" value="' . esc_attr($values['vendor']) . '">');
-        self::row(__('Vendor country', 'wp-simplecmp'), '<input type="text" name="vendor_country" class="small-text" maxlength="2" value="' . esc_attr($values['vendor_country']) . '"> <span class="description">' . esc_html__('ISO code, e.g. DE, IE, US', 'wp-simplecmp') . '</span>');
-        self::row(__('Vendor address', 'wp-simplecmp'), '<textarea name="vendor_address" rows="2" class="large-text">' . esc_textarea($values['vendor_address']) . '</textarea>');
-        self::row(__('Privacy policy URL', 'wp-simplecmp'), '<input type="url" name="privacy_policy_url" class="regular-text" value="' . esc_attr($values['privacy_policy_url']) . '">');
-        self::row(__('Opt-out URL', 'wp-simplecmp'), '<input type="url" name="vendor_opt_out_url" class="regular-text" value="' . esc_attr($values['vendor_opt_out_url']) . '">');
-        self::row(__('Joint controllers / third-country transfer', 'wp-simplecmp'), '<textarea name="vendor_partner" rows="2" class="large-text">' . esc_textarea($values['vendor_partner']) . '</textarea>');
-        self::row(__('Placeholder text', 'wp-simplecmp'), '<textarea name="placeholder_description" rows="2" class="large-text">' . esc_textarea($values['placeholder_description']) . '</textarea><p class="description">' . esc_html__('Shown on blocked embeds of this service.', 'wp-simplecmp') . '</p>');
+        self::row(__('Vendor', 'simplecmp'), '<input type="text" name="vendor" class="regular-text" value="' . esc_attr($values['vendor']) . '">');
+        self::row(__('Vendor country', 'simplecmp'), '<input type="text" name="vendor_country" class="small-text" maxlength="2" value="' . esc_attr($values['vendor_country']) . '"> <span class="description">' . esc_html__('ISO code, e.g. DE, IE, US', 'simplecmp') . '</span>');
+        self::row(__('Vendor address', 'simplecmp'), '<textarea name="vendor_address" rows="2" class="large-text">' . esc_textarea($values['vendor_address']) . '</textarea>');
+        self::row(__('Privacy policy URL', 'simplecmp'), '<input type="url" name="privacy_policy_url" class="regular-text" value="' . esc_attr($values['privacy_policy_url']) . '">');
+        self::row(__('Opt-out URL', 'simplecmp'), '<input type="url" name="vendor_opt_out_url" class="regular-text" value="' . esc_attr($values['vendor_opt_out_url']) . '">');
+        self::row(__('Joint controllers / third-country transfer', 'simplecmp'), '<textarea name="vendor_partner" rows="2" class="large-text">' . esc_textarea($values['vendor_partner']) . '</textarea>');
+        self::row(__('Placeholder text', 'simplecmp'), '<textarea name="placeholder_description" rows="2" class="large-text">' . esc_textarea($values['placeholder_description']) . '</textarea><p class="description">' . esc_html__('Shown on blocked embeds of this service.', 'simplecmp') . '</p>');
 
         echo '</table>';
-        submit_button($isNew ? __('Add service', 'wp-simplecmp') : __('Save service', 'wp-simplecmp'));
-        echo ' <a href="' . esc_url(admin_url('admin.php?page=simplecmp-services')) . '">' . esc_html__('Back to the list', 'wp-simplecmp') . '</a>';
+        submit_button($isNew ? __('Add service', 'simplecmp') : __('Save service', 'simplecmp'));
+        echo ' <a href="' . esc_url(admin_url('admin.php?page=simplecmp-services')) . '">' . esc_html__('Back to the list', 'simplecmp') . '</a>';
         echo '</form>';
 
         return true;
@@ -122,12 +122,12 @@ final class ServiceEditPage
     public static function purposeLabel(string $purpose): string
     {
         return [
-            'functional' => __('Functional', 'wp-simplecmp'),
-            'analytics' => __('Analytics', 'wp-simplecmp'),
-            'marketing' => __('Marketing', 'wp-simplecmp'),
-            'advertising' => __('Advertising', 'wp-simplecmp'),
-            'personalization' => __('Personalization', 'wp-simplecmp'),
-            'security' => __('Security', 'wp-simplecmp'),
+            'functional' => __('Functional', 'simplecmp'),
+            'analytics' => __('Analytics', 'simplecmp'),
+            'marketing' => __('Marketing', 'simplecmp'),
+            'advertising' => __('Advertising', 'simplecmp'),
+            'personalization' => __('Personalization', 'simplecmp'),
+            'security' => __('Security', 'simplecmp'),
         ][$purpose] ?? $purpose;
     }
 
@@ -148,7 +148,7 @@ final class ServiceEditPage
             }
             $clean = esc_url_raw($value, ['http', 'https']);
             if ($clean === '') {
-                $errors[] = sprintf(/* translators: %s: the URL as entered */ __('"%s" is not a valid URL.', 'wp-simplecmp'), $value);
+                $errors[] = sprintf(/* translators: %s: the URL as entered */ __('"%s" is not a valid URL.', 'simplecmp'), $value);
             }
             return $clean;
         };
@@ -171,27 +171,27 @@ final class ServiceEditPage
         ];
 
         if ($values['name'] === '') {
-            $errors[] = __('Name is required.', 'wp-simplecmp');
+            $errors[] = __('Name is required.', 'simplecmp');
         }
         if (!$service) {
             if (preg_match(self::ID_PATTERN, $values['service_id']) !== 1) {
-                $errors[] = __('Service ID: lowercase letters, digits, "-", "_" and "." only.', 'wp-simplecmp');
+                $errors[] = __('Service ID: lowercase letters, digits, "-", "_" and "." only.', 'simplecmp');
             } elseif ($repo->findByServiceId($values['service_id'])) {
-                $errors[] = sprintf(/* translators: %s: service ID */ __('A service with the ID "%s" already exists.', 'wp-simplecmp'), $values['service_id']);
+                $errors[] = sprintf(/* translators: %s: service ID */ __('A service with the ID "%s" already exists.', 'simplecmp'), $values['service_id']);
             }
         }
         if ($values['purposes'] === []) {
-            $errors[] = __('Select at least one purpose.', 'wp-simplecmp');
+            $errors[] = __('Select at least one purpose.', 'simplecmp');
         }
         foreach ($values['origins'] as $origin) {
             if (preg_match(self::ORIGIN_PATTERN, $origin) !== 1) {
-                $errors[] = sprintf(/* translators: %s: the origin as entered */ __('Origin "%s" is not a host (e.g. www.example.com, *.example.com or host/path/).', 'wp-simplecmp'), $origin);
+                $errors[] = sprintf(/* translators: %s: the origin as entered */ __('Origin "%s" is not a host (e.g. www.example.com, *.example.com or host/path/).', 'simplecmp'), $origin);
             }
         }
         foreach ($values['cookies'] as $cookie) {
             $isRegex = strlen($cookie) >= 2 && $cookie[0] === '/' && $cookie[-1] === '/';
             if ($isRegex ? @preg_match('/' . substr($cookie, 1, -1) . '/', '') === false : preg_match('/[\s;,=]/', $cookie) === 1) {
-                $errors[] = sprintf(/* translators: %s: the cookie as entered */ __('Cookie "%s" is neither a cookie name nor a valid /regular expression/.', 'wp-simplecmp'), $cookie);
+                $errors[] = sprintf(/* translators: %s: the cookie as entered */ __('Cookie "%s" is neither a cookie name nor a valid /regular expression/.', 'simplecmp'), $cookie);
             }
         }
 

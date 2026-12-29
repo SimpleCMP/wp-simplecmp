@@ -24,7 +24,7 @@ WordPress port of the [t3-simplecmp](https://github.com/SimpleCMP/t3-simplecmp) 
 
 ## Installation
 
-1. Upload the plugin folder to `/wp-content/plugins/wp-simplecmp/` (or install the zip via *Plugins → Add New → Upload*)
+1. Upload the plugin folder to `/wp-content/plugins/simplecmp/` (or install the zip via *Plugins → Add New → Upload*)
 2. Activate the plugin — Composer is not required (`composer install` only adds dev tools)
 3. Go to **SimpleCMP → Settings** and enable the plugin
 4. Go to **SimpleCMP → Library** and adopt services for the banner
