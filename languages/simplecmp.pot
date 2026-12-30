@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: SimpleCMP – Consent Manager 0.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/simplecmp\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-simplecmp\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T01:22:52+01:00\n"
+"POT-Creation-Date: 2026-12-30T02:41:42+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: simplecmp\n"
@@ -31,131 +31,295 @@ msgstr ""
 
 #. Author of the plugin
 #: simplecmp.php
-#: src/Admin/Menu.php:10
-#: src/Admin/Menu.php:11
+#: src/Admin/Menu.php:17
+#: src/Admin/Menu.php:18
+#: src/Admin/Pages/OverviewPage.php:30
 msgid "SimpleCMP"
 msgstr ""
 
-#: src/Admin/Menu.php:21
-#: src/Admin/Menu.php:22
+#: src/Admin/ComplianceLabels.php:19
+msgid "The banner links to your privacy policy"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:20
+msgid "Enter the address of your privacy policy, or set a privacy policy page under Settings → Privacy."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:24
+msgid "The banner links to your imprint"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:25
+msgid "Websites from Germany, Austria and Switzerland must link their imprint. Enter its address."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:29
+msgid "Visitors can decline on the first screen"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:30
+msgid "Do not hide the “Decline all” button: declining must be as easy as accepting."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:34
+msgid "No optional service is pre-selected"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:35
+msgid "Only technically necessary services may be switched on before the visitor decides. Edit the services listed."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:39
+msgid "Third-party content waits for consent"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:40
+msgid "Switch on “Block third-party content until consent”."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:44
+msgid "Visitors can change their decision at any time"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:45
+msgid "Switch on the button for changing the decision, or link the consent settings in your footer with the [simplecmp_settings] shortcode."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:49
+msgid "Every service names its purpose"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:50
+msgid "Visitors decide per purpose (statistics, marketing, …). Give the services listed a purpose."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:54
+msgid "The decline button says “decline”"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:55
+msgid "Labels such as “Later” or “Close” do not read as a refusal. Use a clear wording."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:59
+msgid "The banner text does not push towards accepting"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:60
+msgid "Phrases such as “improve your experience” nudge visitors. Describe plainly what the services do."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:64
+msgid "The banner text has a readable length"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:65
+msgid "Shorten the banner text so visitors can take it in before deciding."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:69
+msgid "Accept and decline are real buttons"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:70
+msgid "A theme or CSS adapter turned a choice into a link. Choose another CSS framework preset under Design."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:74
+msgid "Accept and decline look equally prominent"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:75
+msgid "A brighter or bigger “Accept” button is a dark pattern. Check the colours under Design."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:79
+msgid "Button texts are readable (WCAG contrast)"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:80
+msgid "Choose a darker brand colour or a lighter surface colour under Design."
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:84
+msgid "Buttons and dialogs have names for screen readers"
+msgstr ""
+
+#: src/Admin/ComplianceLabels.php:85
+msgid "A custom text left a button without a readable name. Check the banner texts."
+msgstr ""
+
+#: src/Admin/Menu.php:27
+msgid "Overview"
+msgstr ""
+
+#: src/Admin/Menu.php:28
+msgid "Setup Assistant"
+msgstr ""
+
+#: src/Admin/Menu.php:29
+#: src/Admin/Pages/ServicesPage.php:22
+#: src/Admin/Pages/ServicesPage.php:60
+#: src/Admin/Pages/SetupWizardPage.php:36
+msgid "Services"
+msgstr ""
+
+#: src/Admin/Menu.php:30
 #: src/Admin/Pages/DetectionsPage.php:49
 msgid "Detections"
 msgstr ""
 
-#: src/Admin/Menu.php:30
 #: src/Admin/Menu.php:31
-#: src/Admin/Pages/ServicesPage.php:22
-#: src/Admin/Pages/ServicesPage.php:60
-msgid "Services"
-msgstr ""
-
-#: src/Admin/Menu.php:39
-#: src/Admin/Menu.php:40
 msgid "Library"
 msgstr ""
 
-#: src/Admin/Menu.php:48
-#: src/Admin/Menu.php:49
-#: src/Admin/Pages/ThemeDesignerPage.php:68
-msgid "Theme Designer"
+#: src/Admin/Menu.php:32
+#: src/Admin/Pages/TrackerSetupPage.php:35
+msgid "Analytics & Tags"
 msgstr ""
 
-#: src/Admin/Menu.php:57
-#: src/Admin/Menu.php:58
-#: src/Admin/Pages/TrackerSetupPage.php:51
-msgid "Tracker Setup"
+#: src/Admin/Menu.php:33
+#: src/Admin/Pages/SetupWizardPage.php:38
+msgid "Design"
 msgstr ""
 
-#: src/Admin/Menu.php:66
-#: src/Admin/Menu.php:67
-msgid "Audit Trail"
-msgstr ""
-
-#: src/Admin/Menu.php:75
-#: src/Admin/Menu.php:76
-msgid "Data Access Request"
-msgstr ""
-
-#: src/Admin/Menu.php:84
-#: src/Admin/Menu.php:85
+#: src/Admin/Menu.php:34
+#: src/Admin/Pages/SettingsPage.php:47
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:28
-msgid "Audit Trail — Config Snapshots"
+#: src/Admin/Menu.php:35
+#: src/Admin/Pages/AuditPage.php:23
+msgid "Versions & Audit"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:36
-msgid "Append-only snapshots of the resolved banner configuration, written on every editor save."
-msgstr ""
-
-#: src/Admin/Pages/AuditPage.php:40
-msgid "ID"
-msgstr ""
-
-#: src/Admin/Pages/AuditPage.php:41
-#: src/Admin/Pages/AuskunftPage.php:59
-msgid "Date"
-msgstr ""
-
-#: src/Admin/Pages/AuditPage.php:42
-#: src/Admin/Pages/AuskunftPage.php:61
-msgid "Version Hash"
-msgstr ""
-
-#: src/Admin/Pages/AuditPage.php:43
-msgid "Trigger"
-msgstr ""
-
-#: src/Admin/Pages/AuditPage.php:44
-msgid "Created By"
+#: src/Admin/Menu.php:36
+msgid "Data Access Request"
 msgstr ""
 
 #: src/Admin/Pages/AuditPage.php:45
-#: src/Admin/Pages/DetectionsPage.php:106
-#: src/Admin/Pages/LibraryPage.php:78
-#: src/Admin/Pages/ServicesPage.php:76
-#: src/Admin/Pages/TrackerSetupPage.php:71
-msgid "Actions"
+msgid "Each publish is recorded here and cannot be changed. Every consent decision in the log refers to the version the visitor saw."
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:47
+#: src/Admin/Pages/AuditPage.php:173
+msgid "Published"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:48
+msgid "By"
 msgstr ""
 
 #: src/Admin/Pages/AuditPage.php:49
-msgid "No snapshots yet."
+msgid "Reason"
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:62
-msgid "View"
+#: src/Admin/Pages/AuditPage.php:50
+msgid "Version"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:51
+#: src/Admin/Pages/DetectionsPage.php:106
+#: src/Admin/Pages/LibraryPage.php:78
+#: src/Admin/Pages/ServicesPage.php:76
+#: src/Admin/Pages/TrackerSetupPage.php:81
+msgid "Actions"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:54
+#: src/Service/StateDiff.php:17
+msgid "Nothing has been published yet."
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:61
+msgid "live"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:63
+msgid "View and compare"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:64
+msgid "Removed by the retention period"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:92
+msgid "Earlier snapshots"
 msgstr ""
 
 #: src/Admin/Pages/AuditPage.php:93
-msgid "Snapshot not found."
+msgid "Recorded by earlier plugin versions without a publish step; kept because consent decisions may refer to them."
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:101
-msgid "Back to list"
-msgstr ""
-
-#. translators: 1: snapshot number, 2: creation date
-#: src/Admin/Pages/AuditPage.php:102
-#, php-format
-msgid "Snapshot #%1$d — %2$s"
-msgstr ""
-
-#. translators: 1: snapshot number, 2: creation date
-#: src/Admin/Pages/AuditPage.php:103
-msgid "Version Hash:"
-msgstr ""
-
-#: src/Admin/Pages/AuditPage.php:104
-msgid "Trigger:"
+#: src/Admin/Pages/AuditPage.php:105
+#: src/Admin/Pages/OverviewPage.php:57
+msgid "All versions"
 msgstr ""
 
 #: src/Admin/Pages/AuditPage.php:107
-msgid "Canonical Configuration"
+msgid "Version not found."
 msgstr ""
 
-#: src/Admin/Pages/AuditPage.php:112
-msgid "Changes from previous"
+#. translators: %s: short version id
+#: src/Admin/Pages/AuditPage.php:131
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#. translators: 1: date and time, 2: user name
+#: src/Admin/Pages/AuditPage.php:134
+#, php-format
+msgid "Stored on %1$s by %2$s."
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:143
+msgid "Restore this version as draft"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:144
+msgid "Replaces the current draft; it goes live only when you publish."
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:148
+msgid "Changes compared with the version before"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:159
+msgid "Version before"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:159
+msgid "This version"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:161
+msgid "Line-by-line comparison"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:162
+msgid "No differences."
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:166
+msgid "Complete configuration"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:174
+#: src/Admin/Pages/SetupWizardPage.php:79
+msgid "Setup assistant"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:175
+msgid "WP-CLI"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:176
+msgid "Plugin update"
+msgstr ""
+
+#: src/Admin/Pages/AuditPage.php:185
+#: src/Admin/Pages/OverviewPage.php:55
+msgid "the system"
 msgstr ""
 
 #: src/Admin/Pages/AuskunftPage.php:20
@@ -204,9 +368,17 @@ msgstr ""
 msgid "No decisions found for this visitor on this site."
 msgstr ""
 
+#: src/Admin/Pages/AuskunftPage.php:59
+msgid "Date"
+msgstr ""
+
 #: src/Admin/Pages/AuskunftPage.php:60
-#: src/Admin/Pages/TrackerSetupPage.php:68
+#: src/Admin/Pages/TrackerSetupPage.php:78
 msgid "Type"
+msgstr ""
+
+#: src/Admin/Pages/AuskunftPage.php:61
+msgid "Version Hash"
 msgstr ""
 
 #: src/Admin/Pages/AuskunftPage.php:62
@@ -321,24 +493,28 @@ msgstr ""
 
 #: src/Admin/Pages/DetectionsPage.php:145
 #: src/Admin/Pages/ServicesPage.php:110
-#: src/Admin/Pages/TrackerSetupPage.php:91
+#: src/Admin/Pages/TrackerSetupPage.php:101
 msgid "Delete"
 msgstr ""
 
-#: src/Admin/Pages/DiscoverPage.php:20
+#: src/Admin/Pages/DiscoverPage.php:18
 msgid "Discover trackers"
 msgstr ""
 
-#: src/Admin/Pages/DiscoverPage.php:21
+#: src/Admin/Pages/DiscoverPage.php:19
 msgid "Opens every page below in a hidden frame of this browser tab, for a few seconds each. Everything third-party the page loads or that SimpleCMP blocks is added to the detections. Keep the tab open until the sweep has finished."
 msgstr ""
 
-#: src/Admin/Pages/DiscoverPage.php:24
-msgid "No bridge secret: cookies and requests seen in the browser cannot be reported, only blocked elements are recorded. Generate a secret under Settings."
+#: src/Admin/Pages/DiscoverPage.php:22
+msgid "No signing key: cookies and requests seen in the browser cannot be reported, only blocked elements are recorded. Generate a key under Settings → Signing key."
+msgstr ""
+
+#: src/Admin/Pages/DiscoverPage.php:26
+msgid "Back to the detections"
 msgstr ""
 
 #. translators: %d: number of pages
-#: src/Admin/Pages/DiscoverPage.php:28
+#: src/Admin/Pages/DiscoverPage.php:39
 #, php-format
 msgid "Scan %d page"
 msgid_plural "Scan %d pages"
@@ -346,32 +522,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of pages
-#: src/Admin/Pages/DiscoverPage.php:29
+#: src/Admin/Pages/DiscoverPage.php:40
 msgid "Stop"
 msgstr ""
 
-#: src/Admin/Pages/DiscoverPage.php:32
-msgid "Back to the detections"
-msgstr ""
-
-#: src/Admin/Pages/DiscoverPage.php:34
+#: src/Admin/Pages/DiscoverPage.php:44
 msgid "Pages"
 msgstr ""
 
 #. translators: 1: current page number, 2: total number of pages
-#: src/Admin/Pages/DiscoverPage.php:46
+#: src/Admin/Pages/DiscoverPage.php:56
 #, php-format
 msgid "Scanning %1$d of %2$d …"
 msgstr ""
 
 #. translators: %d: number of pages
-#: src/Admin/Pages/DiscoverPage.php:47
+#: src/Admin/Pages/DiscoverPage.php:57
 #, php-format
 msgid "Done: %d pages scanned. The new detections are listed under Detections."
 msgstr ""
 
 #. translators: %d: number of pages
-#: src/Admin/Pages/DiscoverPage.php:48
+#: src/Admin/Pages/DiscoverPage.php:58
 #, php-format
 msgid "Stopped after %d pages."
 msgstr ""
@@ -379,7 +551,7 @@ msgstr ""
 #. translators: %s: service ID
 #: src/Admin/Pages/LibraryPage.php:24
 #, php-format
-msgid "Service \"%s\" adopted."
+msgid "Service \"%s\" added to the draft."
 msgstr ""
 
 #: src/Admin/Pages/LibraryPage.php:56
@@ -405,8 +577,8 @@ msgstr ""
 #: src/Admin/Pages/LibraryPage.php:73
 #: src/Admin/Pages/ServiceEditPage.php:78
 #: src/Admin/Pages/ServicesPage.php:73
-#: src/Admin/Pages/TrackerSetupPage.php:69
-#: src/Admin/Pages/TrackerSetupPage.php:113
+#: src/Admin/Pages/TrackerSetupPage.php:79
+#: src/Admin/Pages/TrackerSetupPage.php:123
 msgid "Service ID"
 msgstr ""
 
@@ -451,12 +623,125 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
+#: src/Admin/Pages/OverviewPage.php:34
+#: src/Admin/Pages/SetupWizardPage.php:100
+msgid "Set up SimpleCMP"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:35
+msgid "The setup assistant scans your website for embeds and trackers, adds the matching services, sets up the links and the design and shows you the banner before it goes live. It takes about five minutes."
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:36
+#: src/Admin/SetupNotice.php:45
+msgid "Start the setup assistant"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:43
+msgid "What visitors see"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:46
+msgid "The consent banner is active on your website."
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:47
+msgid "The consent banner is switched off: visitors see no banner and nothing is blocked."
+msgstr ""
+
+#. translators: 1: date and time, 2: user name, 3: short version id
+#: src/Admin/Pages/OverviewPage.php:53
+#, php-format
+msgid "Published on %1$s by %2$s (version %3$s)."
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:64
+msgid "Unpublished changes"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:70
+msgid "Check the preview and the compliance check below, then publish. Every published version is kept: each visitor’s decision is stored with the version they saw."
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:76
+msgid "No unpublished changes"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:77
+msgid "Changes you make on the other SimpleCMP pages are collected here as a draft until you publish them."
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:82
+msgid "Preview of the draft and compliance check"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:83
+#: src/Admin/Pages/SetupWizardPage.php:296
+msgid "Preview and compliance check"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:98
+msgid "This is your home page with the current draft. The banner opens every time; decisions made here are not stored or logged."
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:99
+#: src/Admin/Pages/SetupWizardPage.php:289
+#: src/Admin/Pages/ThemeDesignerPage.php:120
+msgid "Open the preview in a new tab"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:101
+msgid "Preview of the consent banner"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:102
+msgid "Compliance check"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:103
+msgid "Checking the banner …"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:112
+msgid "Must be fixed"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:113
+msgid "Please check"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:114
+msgid "OK"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:115
+msgid "Fix it"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:116
+msgid "Technical details"
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:117
+msgid "All checks passed."
+msgstr ""
+
+#. translators: %d: number of findings
+#: src/Admin/Pages/OverviewPage.php:119
+#, php-format
+msgid "%d finding(s) need your attention."
+msgstr ""
+
+#: src/Admin/Pages/OverviewPage.php:120
+msgid "The check did not finish. Is SimpleCMP blocked by another plugin on the home page? Open the preview in a new tab to see."
+msgstr ""
+
 #: src/Admin/Pages/ServiceEditPage.php:29
 msgid "Service not found."
 msgstr ""
 
 #: src/Admin/Pages/ServiceEditPage.php:54
-msgid "Service saved."
+msgid "Service saved as draft."
 msgstr ""
 
 #. translators: %s: service name
@@ -556,6 +841,7 @@ msgid "Functional"
 msgstr ""
 
 #: src/Admin/Pages/ServiceEditPage.php:126
+#: src/Admin/Pages/SetupWizardPage.php:37
 msgid "Analytics"
 msgstr ""
 
@@ -586,7 +872,7 @@ msgid "Name is required."
 msgstr ""
 
 #: src/Admin/Pages/ServiceEditPage.php:178
-#: src/Admin/Pages/TrackerSetupPage.php:204
+#: src/Admin/Pages/TrackerSetupPage.php:209
 msgid "Service ID: lowercase letters, digits, \"-\", \"_\" and \".\" only."
 msgstr ""
 
@@ -613,18 +899,18 @@ msgid "Cookie \"%s\" is neither a cookie name nor a valid /regular expression/."
 msgstr ""
 
 #: src/Admin/Pages/ServicesPage.php:34
-msgid "Service deleted."
+msgid "Service removed from the draft."
 msgstr ""
 
 #: src/Admin/Pages/ServicesPage.php:37
-msgid "Library update applied."
+msgid "Library update applied to the draft."
 msgstr ""
 
 #. translators: %d: number of services
 #: src/Admin/Pages/ServicesPage.php:46
 #, php-format
-msgid "Library update applied to %d service."
-msgid_plural "Library update applied to %d services."
+msgid "Library update applied to %d service in the draft."
+msgid_plural "Library update applied to %d services in the draft."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -681,124 +967,305 @@ msgstr ""
 msgid "Delete this service?"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:85
-msgid "SimpleCMP Settings"
+#: src/Admin/Pages/SettingsPage.php:48
+msgid "Changes are saved as a draft. Visitors see them after you publish on the overview page."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:86
-msgid "After a change, the next page view stores a snapshot of the banner configuration; every consent decision in the log refers to the snapshot that was live when it was made."
+#: src/Admin/Pages/SettingsPage.php:51
+msgid "Settings saved as draft."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:89
-msgid "Settings saved."
+#: src/Admin/Pages/SettingsPage.php:54
+msgid "No privacy policy: the banner shows no link to your privacy policy, which the GDPR requires before consent is asked for. Enter it below or set a privacy policy page under Settings → Privacy."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:93
-msgid "No privacy policy URL: the banner shows no link to your privacy policy, which the GDPR requires before consent is asked for. Enter it below or set a privacy policy page under Settings → Privacy."
+#: src/Admin/Pages/SettingsPage.php:69
+#: src/Admin/Pages/ThemeDesignerPage.php:118
+msgid "Save draft"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:100
-msgid "Enable SimpleCMP"
+#: src/Admin/Pages/SettingsPage.php:73
+msgid "Access and uninstall"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:101
-msgid "Storage Name"
+#: src/Admin/Pages/SettingsPage.php:77
+msgid "Editors"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:102
-msgid "Consent cookie lifetime (days)"
+#: src/Admin/Pages/SettingsPage.php:79
+msgid "Users with the Editor role may manage and publish SimpleCMP"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:103
-msgid "Privacy Policy URL"
+#: src/Admin/Pages/SettingsPage.php:80
+msgid "Administrators always may. Editors never see this section."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:104
-msgid "Imprint URL"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:105
-msgid "Floating Trigger Label"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:106
-msgid "Respect GPC Signal"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:107
-msgid "Default Consent Regime"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:108
-msgid "Hide \"Decline All\""
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:109
-msgid "Universal Blocking"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:110
-msgid "Block Third-Party Stylesheets"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:111
-msgid "Record consent decisions (consent log, proof under Art. 7(1) GDPR)"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:112
-msgid "Report unknown cookies and third-party requests seen in visitors' browsers to Detections"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:113
-msgid "Universal Blocking Allowlist"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:113
-msgid "one host per line, e.g. cdn.example.com"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:116
-msgid "Save Settings"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:120
+#: src/Admin/Pages/SettingsPage.php:81
 msgid "Uninstall"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:125
+#: src/Admin/Pages/SettingsPage.php:83
 msgid "Delete all SimpleCMP data when the plugin is deleted"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:126
+#: src/Admin/Pages/SettingsPage.php:84
 msgid "Off by default. The consent log is your proof of consent (Art. 7(1) GDPR); deleting it removes that proof for all past visitors. Export what you need first."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:127
+#: src/Admin/Pages/SettingsPage.php:86
 msgid "Save"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:131
-msgid "Bridge Secret"
+#: src/Admin/Pages/SettingsPage.php:89
+msgid "Signing key"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:132
-msgid "HMAC secret for CMS-bridge webhook authentication."
+#: src/Admin/Pages/SettingsPage.php:90
+msgid "Visitors’ browsers sign consent-log entries and reports with tokens derived from this key. A new key invalidates the tokens of pages that are open right now; they fetch new ones automatically."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:137
-msgid "No bridge secret configured. Webhook endpoints are unauthenticated."
+#: src/Admin/Pages/SettingsPage.php:92
+msgid "New key generated."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:139
-msgid "Generate Bridge Secret"
+#: src/Admin/Pages/SettingsPage.php:96
+msgid "A key is set."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:144
-msgid "Bridge secret generated successfully."
+#: src/Admin/Pages/SettingsPage.php:98
+msgid "No key: the consent log and the reports from visitors’ browsers are off."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:164
-msgid "How long a decision is remembered. 120 days is common; more than 13 months is not recommended by EU supervisory authorities."
+#: src/Admin/Pages/SettingsPage.php:101
+msgid "Generate a new key"
+msgstr ""
+
+#: src/Admin/Pages/SettingsPage.php:174
+msgid "On"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:34
+msgid "Links"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:35
+msgid "Scan"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:39
+msgid "Check and publish"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:142
+msgid "Step 1: Links in the banner"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:143
+msgid "The banner links to your privacy policy and imprint, so visitors can read who processes their data before they decide."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:146
+#: src/Service/SettingLabels.php:35
+msgid "Privacy policy"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:147
+#: src/Service/SettingLabels.php:40
+msgid "Imprint (legal notice)"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:149
+#: src/Service/SettingLabels.php:45
+msgid "Consent model"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:156
+msgid "Choose opt-in if your visitors come from the EU."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:158
+#: src/Admin/Pages/SetupWizardPage.php:288
+msgid "Save and continue"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:163
+msgid "Step 2: Scan your website"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:164
+msgid "SimpleCMP now opens your pages one after the other in a hidden frame and notes every embed, script and cookie from other providers. Keep this tab open; it takes a few seconds per page."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:167
+#: src/Admin/Pages/SetupWizardPage.php:232
+#: src/Admin/Pages/SetupWizardPage.php:256
+msgid "Continue"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:168
+msgid "Skip the scan"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:176
+msgid "Step 3: Services"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:177
+msgid "These providers were found on your website. Each one becomes a service visitors can agree to; until they do, its content stays blocked."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:202
+msgid "Already set up:"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:208
+msgid "No further providers from the library were found."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:210
+msgid "Service"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:210
+msgid "Provider"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:210
+msgid "Found on"
+msgstr ""
+
+#. translators: %d: number of items
+#: src/Admin/Pages/SetupWizardPage.php:227
+#, php-format
+msgid "%d item is not in the library. You can add it later as your own service under Detections."
+msgid_plural "%d items are not in the library. You can add them later as your own services under Detections."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Pages/SetupWizardPage.php:231
+msgid "Missing something, such as a video or map that is not on any page yet? Add it from the library at any time."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:231
+msgid "Open the library"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:232
+msgid "Add the selected services and continue"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:238
+msgid "Step 4: Analytics and marketing tags (optional)"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:239
+msgid "Do you use Google Analytics, Google Tag Manager, Matomo, the Meta Pixel or Microsoft Advertising? Enter the ID here instead of pasting the vendor’s snippet into your theme: SimpleCMP then loads the tag only after consent and sends Google Consent Mode signals."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:246
+msgid "Set up:"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:248
+msgid "Add a tag"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:252
+msgid "Add tag"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:267
+msgid "Step 5: Design"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:268
+msgid "Choose where the banner appears and its accent colour. The preview below updates after saving; colours, frameworks and positions can be refined later under Design."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:270
+msgid "Position"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:272
+msgid "Card bottom right"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:272
+msgid "Classic; works for most websites."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:273
+msgid "Bar at the bottom"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:273
+msgid "Full width at the bottom edge of the window."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:274
+msgid "Bar at the top"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:274
+msgid "Full width at the top edge of the window."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:275
+msgid "Centred dialog"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:275
+msgid "Most noticeable; covers the page until the visitor decides."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:282
+msgid "Accent colour"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:283
+msgid "Used for the buttons. Taken from your theme where possible; button text must stay readable on it."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:284
+msgid "Addressing visitors in German"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:285
+#: src/Admin/Pages/ThemeDesignerPage.php:113
+msgid "Formal (Sie)"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:286
+#: src/Admin/Pages/ThemeDesignerPage.php:114
+msgid "Informal (du)"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:294
+msgid "Step 6: Check and publish"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:295
+msgid "This is how visitors will see the banner. The compliance check next to it tests the configuration and the rendered banner against the requirements of the GDPR, the ePrivacy rules and WCAG. Fix what is marked “Must be fixed” before you publish."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:297
+msgid "Publishing switches the banner on, blocks third-party content until consent and records this configuration as the first version in the audit trail."
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:299
+msgid "Publish and switch on"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:330
+msgid "— another address —"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:334
+msgid "Address"
+msgstr ""
+
+#: src/Admin/Pages/SetupWizardPage.php:336
+msgid "Choose the page, or enter the address if it is on another website."
 msgstr ""
 
 #: src/Admin/Pages/ThemeDesignerPage.php:54
@@ -845,12 +1312,16 @@ msgstr ""
 msgid "Bottom, full width"
 msgstr ""
 
+#: src/Admin/Pages/ThemeDesignerPage.php:68
+msgid "Theme Designer"
+msgstr ""
+
 #: src/Admin/Pages/ThemeDesignerPage.php:71
-msgid "Theme saved."
+msgid "Design saved as draft."
 msgstr ""
 
 #: src/Admin/Pages/ThemeDesignerPage.php:74
-msgid "Theme reset to defaults."
+msgid "Design reset to the defaults in the draft."
 msgstr ""
 
 #. translators: %s: contrast ratio, e.g. 2.9
@@ -879,112 +1350,352 @@ msgstr ""
 msgid "German form of address"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:113
-msgid "Formal (Sie)"
+#: src/Admin/Pages/ThemeDesignerPage.php:121
+msgid "Preview, compliance check and publish"
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:114
-msgid "Informal (du)"
-msgstr ""
-
-#: src/Admin/Pages/ThemeDesignerPage.php:118
-msgid "Save Theme"
-msgstr ""
-
-#: src/Admin/Pages/ThemeDesignerPage.php:125
+#: src/Admin/Pages/ThemeDesignerPage.php:127
 msgid "Reset to default theme settings."
 msgstr ""
 
-#: src/Admin/Pages/ThemeDesignerPage.php:126
+#: src/Admin/Pages/ThemeDesignerPage.php:128
 msgid "Reset to Defaults"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:32
-msgid "Tracker saved."
+#: src/Admin/Pages/TrackerSetupPage.php:29
+msgid "Tag removed from the draft."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:45
-msgid "Tracker deleted."
-msgstr ""
-
-#: src/Admin/Pages/TrackerSetupPage.php:52
+#: src/Admin/Pages/TrackerSetupPage.php:36
 msgid "Add Tracker"
 msgstr ""
 
 #: src/Admin/Pages/TrackerSetupPage.php:70
+msgid "Tracker saved as draft."
+msgstr ""
+
+#: src/Admin/Pages/TrackerSetupPage.php:80
 msgid "Config"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:75
+#: src/Admin/Pages/TrackerSetupPage.php:85
 msgid "No trackers configured."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:86
+#: src/Admin/Pages/TrackerSetupPage.php:96
 msgid "Not in the service registry: visitors cannot consent, the tracker never loads."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:104
+#: src/Admin/Pages/TrackerSetupPage.php:114
 msgid "Tracker Type"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:114
+#: src/Admin/Pages/TrackerSetupPage.php:124
 msgid "default for the tracker type"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:115
+#: src/Admin/Pages/TrackerSetupPage.php:125
 msgid "The service visitors consent to. Leave empty for the default (e.g. google-analytics). A missing service is adopted from the library or created."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:118
+#: src/Admin/Pages/TrackerSetupPage.php:128
 msgid "Measurement ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:122
+#: src/Admin/Pages/TrackerSetupPage.php:132
 msgid "Container ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:126
+#: src/Admin/Pages/TrackerSetupPage.php:136
 msgid "Matomo URL"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:128
+#: src/Admin/Pages/TrackerSetupPage.php:138
 msgid "Site ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:132
+#: src/Admin/Pages/TrackerSetupPage.php:142
 msgid "Pixel ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:136
+#: src/Admin/Pages/TrackerSetupPage.php:146
 msgid "Tag ID"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:141
+#: src/Admin/Pages/TrackerSetupPage.php:151
 msgid "Save Tracker"
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:180
+#: src/Admin/Pages/TrackerSetupPage.php:185
 msgid "Unknown tracker type."
 msgstr ""
 
-#: src/Admin/Pages/TrackerSetupPage.php:189
+#: src/Admin/Pages/TrackerSetupPage.php:194
 msgid "Matomo URL: the https:// address of your Matomo installation, without matomo.php."
 msgstr ""
 
 #. translators: 1: the value as entered, 2: field name
-#: src/Admin/Pages/TrackerSetupPage.php:194
+#: src/Admin/Pages/TrackerSetupPage.php:199
 #, php-format
 msgid "\"%1$s\" is not a valid %2$s."
 msgstr ""
 
 #. translators: %s: service ID
-#: src/Admin/Pages/TrackerSetupPage.php:223
+#: src/Admin/Pages/TrackerSetupPage.php:228
 #, php-format
 msgid "Service \"%s\" was adopted from the library."
 msgstr ""
 
 #. translators: %s: service ID
-#: src/Admin/Pages/TrackerSetupPage.php:237
+#: src/Admin/Pages/TrackerSetupPage.php:242
 #, php-format
 msgid "Service \"%s\" was created; review its details under Services."
+msgstr ""
+
+#: src/Admin/PublishActions.php:45
+msgid "This version cannot be restored."
+msgstr ""
+
+#: src/Admin/PublishActions.php:59
+msgid "Published. Visitors now see the new configuration."
+msgstr ""
+
+#: src/Admin/PublishActions.php:60
+msgid "Unpublished changes discarded. The draft is the live version again."
+msgstr ""
+
+#: src/Admin/PublishActions.php:61
+msgid "The selected version is now the draft. Check it and publish it to make it live."
+msgstr ""
+
+#: src/Admin/PublishActions.php:71
+msgid "Unpublished changes."
+msgstr ""
+
+#: src/Admin/PublishActions.php:73
+msgid "Nothing is published yet: visitors do not see SimpleCMP."
+msgstr ""
+
+#: src/Admin/PublishActions.php:74
+msgid "Visitors still see the last published version."
+msgstr ""
+
+#: src/Admin/PublishActions.php:75
+msgid "Preview"
+msgstr ""
+
+#: src/Admin/PublishActions.php:76
+msgid "Review and publish"
+msgstr ""
+
+#: src/Admin/PublishActions.php:88
+msgid "SimpleCMP: unpublished changes"
+msgstr ""
+
+#: src/Admin/PublishActions.php:100
+msgid "Reason for the change (optional, stored in the audit trail)"
+msgstr ""
+
+#: src/Admin/PublishActions.php:102
+msgid "Publish"
+msgstr ""
+
+#: src/Admin/PublishActions.php:108
+msgid "Discard all unpublished changes?"
+msgstr ""
+
+#: src/Admin/PublishActions.php:111
+msgid "Discard changes"
+msgstr ""
+
+#: src/Admin/PublishActions.php:118
+msgid "You are not allowed to manage SimpleCMP."
+msgstr ""
+
+#: src/Admin/SetupNotice.php:43
+msgid "SimpleCMP is installed but not set up yet."
+msgstr ""
+
+#: src/Admin/SetupNotice.php:44
+msgid "No consent banner is shown and nothing is blocked until you finish the setup."
+msgstr ""
+
+#: src/Frontend/Shortcodes.php:26
+msgid "Cookie settings"
+msgstr ""
+
+#: src/Service/SettingLabels.php:30
+msgid "Show the consent banner"
+msgstr ""
+
+#: src/Service/SettingLabels.php:31
+msgid "Switches SimpleCMP on for visitors. Like every change here, it takes effect when you publish."
+msgstr ""
+
+#: src/Service/SettingLabels.php:36
+msgid "Linked in the banner; the GDPR requires it before consent is asked for. Leave empty to use the page set under Settings → Privacy."
+msgstr ""
+
+#: src/Service/SettingLabels.php:41
+msgid "Linked in the banner. Required for websites from Germany, Austria and Switzerland."
+msgstr ""
+
+#: src/Service/SettingLabels.php:46
+msgid "Opt-in is what the GDPR requires for visitors from the EU."
+msgstr ""
+
+#: src/Service/SettingLabels.php:48
+msgid "Opt-in: optional services load only after consent (GDPR)"
+msgstr ""
+
+#: src/Service/SettingLabels.php:49
+msgid "Opt-out: services load until the visitor objects (e.g. California)"
+msgstr ""
+
+#: src/Service/SettingLabels.php:50
+msgid "No banner"
+msgstr ""
+
+#: src/Service/SettingLabels.php:55
+msgid "Hide the “Decline all” button"
+msgstr ""
+
+#: src/Service/SettingLabels.php:56
+msgid "Not recommended: courts and data protection authorities require declining to be as easy as accepting."
+msgstr ""
+
+#: src/Service/SettingLabels.php:60
+msgid "Button for changing the decision"
+msgstr ""
+
+#: src/Service/SettingLabels.php:61
+msgid "A small button in the corner of every page lets visitors change or withdraw their consent at any time (Art. 7(3) GDPR). Switch it off only if your site links to the consent settings in another way, e.g. with the [simplecmp_settings] shortcode in the footer."
+msgstr ""
+
+#: src/Service/SettingLabels.php:65
+msgid "Label of that button"
+msgstr ""
+
+#: src/Service/SettingLabels.php:66
+msgid "Optional, e.g. “Cookie settings”. Without a label, the button shows an icon."
+msgstr ""
+
+#: src/Service/SettingLabels.php:70
+msgid "Remember the decision for (days)"
+msgstr ""
+
+#: src/Service/SettingLabels.php:71
+msgid "How long a decision is remembered. 120 days is common; more than 13 months is not recommended by EU supervisory authorities."
+msgstr ""
+
+#: src/Service/SettingLabels.php:75
+msgid "Respect Global Privacy Control"
+msgstr ""
+
+#: src/Service/SettingLabels.php:76
+msgid "Browsers with this privacy signal switched on are treated as having declined optional services."
+msgstr ""
+
+#: src/Service/SettingLabels.php:80
+msgid "Block third-party content until consent (Universal Blocking)"
+msgstr ""
+
+#: src/Service/SettingLabels.php:81
+msgid "Scripts, embeds, images and connections of your services and of every provider the library knows are held back until the visitor agrees; embeds show a placeholder with a button to load them. Recommended."
+msgstr ""
+
+#: src/Service/SettingLabels.php:85
+msgid "Also block third-party stylesheets"
+msgstr ""
+
+#: src/Service/SettingLabels.php:86
+msgid "For example fonts loaded from Google. Hosting fonts on your own server is the better fix."
+msgstr ""
+
+#: src/Service/SettingLabels.php:90
+msgid "Never block these hosts"
+msgstr ""
+
+#: src/Service/SettingLabels.php:91
+msgid "One host per line, e.g. cdn.example.com or *.example.com — for your own CDN."
+msgstr ""
+
+#: src/Service/SettingLabels.php:95
+msgid "Keep a record of consent decisions (consent log)"
+msgstr ""
+
+#: src/Service/SettingLabels.php:96
+msgid "Stores each decision with the configuration version it was made on, as proof under Art. 7(1) GDPR. The visitor ID is stored only as a keyed hash."
+msgstr ""
+
+#: src/Service/SettingLabels.php:100
+msgid "Report unknown cookies and requests from visitors’ browsers"
+msgstr ""
+
+#: src/Service/SettingLabels.php:101
+msgid "Cookies and third-party requests that no service covers are added to Detections. Only cookie names and addresses without query string are sent, no personal data."
+msgstr ""
+
+#: src/Service/SettingLabels.php:105
+msgid "Name of the consent cookie"
+msgstr ""
+
+#: src/Service/SettingLabels.php:106
+msgid "Changing the name asks every visitor again."
+msgstr ""
+
+#: src/Service/SettingLabels.php:115
+msgid "Banner"
+msgstr ""
+
+#: src/Service/SettingLabels.php:116
+msgid "Blocking"
+msgstr ""
+
+#: src/Service/SettingLabels.php:117
+msgid "Records"
+msgstr ""
+
+#: src/Service/SettingLabels.php:118
+msgid "Advanced"
+msgstr ""
+
+#. translators: %s: service name
+#: src/Service/StateDiff.php:25
+#, php-format
+msgid "Service added: %s"
+msgstr ""
+
+#. translators: %s: service name
+#: src/Service/StateDiff.php:29
+#, php-format
+msgid "Service removed: %s"
+msgstr ""
+
+#. translators: %s: service name
+#: src/Service/StateDiff.php:34
+#, php-format
+msgid "Service changed: %s"
+msgstr ""
+
+#. translators: %s: name of a setting
+#: src/Service/StateDiff.php:42
+#, php-format
+msgid "Setting changed: %s"
+msgstr ""
+
+#: src/Service/StateDiff.php:47
+msgid "Design changed"
+msgstr ""
+
+#: src/Service/StateDiff.php:50
+msgid "Banner texts changed"
+msgstr ""
+
+#: src/Service/StateDiff.php:53
+msgid "Analytics and marketing tags changed"
+msgstr ""
+
+#: src/Service/StateDiff.php:56
+msgid "Allowed stylesheet hosts changed"
 msgstr ""
