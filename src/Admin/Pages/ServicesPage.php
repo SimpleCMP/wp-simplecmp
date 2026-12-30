@@ -31,10 +31,10 @@ class ServicesPage
             $id = Request::int('id', 0);
             if ($action === 'delete' && $id) {
                 $repo->delete($id);
-                echo '<div class="notice notice-success"><p>' . esc_html__('Service deleted.', 'simplecmp') . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . esc_html__('Service removed from the draft.', 'simplecmp') . '</p></div>';
             }
             if ($action === 'library_update' && $id && $curator->applyLibraryUpdate($id)) {
-                echo '<div class="notice notice-success"><p>' . esc_html__('Library update applied.', 'simplecmp') . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . esc_html__('Library update applied to the draft.', 'simplecmp') . '</p></div>';
             }
             if ($action === 'library_update_all') {
                 $count = 0;
@@ -43,7 +43,7 @@ class ServicesPage
                         $count++;
                     }
                 }
-                echo '<div class="notice notice-success"><p>' . esc_html(sprintf(/* translators: %d: number of services */ _n('Library update applied to %d service.', 'Library update applied to %d services.', $count, 'simplecmp'), $count)) . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . esc_html(sprintf(/* translators: %d: number of services */ _n('Library update applied to %d service in the draft.', 'Library update applied to %d services in the draft.', $count, 'simplecmp'), $count)) . '</p></div>';
             }
         }
 

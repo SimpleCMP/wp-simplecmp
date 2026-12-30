@@ -2,15 +2,10 @@
 
 namespace SimpleCMP\WpSimpleCmp\Frontend;
 
-use SimpleCMP\WpSimpleCmp\Service\EffectiveSettingsResolver;
-use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
-use SimpleCMP\WpSimpleCmp\Database\Repositories\ThemeRepository;
-use SimpleCMP\WpSimpleCmp\Database\Repositories\TranslationOverrideRepository;
-use SimpleCMP\WpSimpleCmp\Database\Repositories\ManagedTrackerRepository;
+
 use SimpleCMP\WpSimpleCmp\Tracker\TrackerRegistry;
 use SimpleCMP\WpSimpleCmp\Service\BridgeNonceService;
 use SimpleCMP\WpSimpleCmp\Service\BridgeSecretProvider;
-use SimpleCMP\WpSimpleCmp\Service\ConfigSnapshotService;
 
 class Assets
 {
@@ -18,14 +13,15 @@ class Assets
     {
         if (is_admin()) return;
 
-        $resolver = new EffectiveSettingsResolver();
-
-        if (!$resolver->get('simplecmp_enabled', false)) {
+        // A preview shows the banner before SimpleCMP is switched on, so the
+        // setup assistant can show what visitors will get; its site scan
+        // needs the engine to report cookies and requests.
+        if (!LiveConfig::setting('simplecmp_enabled', false) && !Preview::active() && !Discover::active()) {
             return;
         }
 
         $trackers = self::collectTrackers();
-        $initConfig = self::buildInitConfig($resolver);
+        $initConfig = self::buildInitConfig();
 
         // Consent Mode is emitted by the engine (default + update), for
         // every vendor a managed tracker asks for.
@@ -41,7 +37,7 @@ class Assets
         }
 
         $bundleUrl = WP_SIMPLECMP_URL . 'assets/js/frontend/simplecmp.global.js';
-        $useSlim = $resolver->get('simplecmp_use_slim_bundle', false);
+        $useSlim = LiveConfig::setting('simplecmp_use_slim_bundle', false);
 
         if ($useSlim && file_exists(WP_SIMPLECMP_DIR . 'assets/js/frontend/simplecmp.core.global.js')) {
             $bundleUrl = WP_SIMPLECMP_URL . 'assets/js/frontend/simplecmp.core.global.js';
@@ -58,7 +54,7 @@ class Assets
         }
 
         // Preload bundle
-        if ($resolver->get('simplecmp_preload_bundle', true)) {
+        if (LiveConfig::setting('simplecmp_preload_bundle', true)) {
             add_action('wp_head', function () use ($bundleUrl) {
                 echo '<link rel="preload" as="script" href="' . esc_url($bundleUrl) . '">' . "\n";
             }, 1);
@@ -78,11 +74,18 @@ class Assets
             'after'
         );
 
+        wp_add_inline_script('simplecmp', Shortcodes::SCRIPT, 'after');
+
+        // Compliance check for the admin overview: the preview iframe runs
+        // the engine's own audit (config + rendered banner) and reports to
+        // the parent window, which must be the same origin.
+        if (Preview::checking()) {
+            wp_add_inline_script('simplecmp', ComplianceAudit::script($initConfig), 'after');
+        }
+
         // Theme Designer colours and banner position (shadow-DOM sheet).
-        global $wpdb;
-        $theme = (new ThemeRepository($wpdb))->findBySite('default');
-        $themeTokens = $theme && $theme->tokens ? json_decode($theme->tokens, true) : null;
-        $themeRules = is_array($themeTokens) ? ThemeStyles::rules($themeTokens) : [];
+        $themeTokens = LiveConfig::theme();
+        $themeRules = $themeTokens !== [] ? ThemeStyles::rules($themeTokens) : [];
         if ($themeRules !== []) {
             wp_add_inline_script('simplecmp', ThemeStyles::script($themeRules), 'after');
         }
@@ -94,54 +97,58 @@ class Assets
         }
     }
 
-    private static function buildInitConfig(EffectiveSettingsResolver $resolver): array
+    private static function buildInitConfig(): array
     {
-        global $wpdb;
-        $serviceRepo = new ServiceRepository($wpdb);
-        $themeRepo = new ThemeRepository($wpdb);
-        $overrideRepo = new TranslationOverrideRepository($wpdb);
-
-        $site = 'default';
+        // The site scan is an admin's preview too: fresh storage, no log.
+        $preview = Preview::active() || Discover::active();
         $currentLang = substr(get_locale(), 0, 2);
 
-        $cookieDays = (int) $resolver->get('simplecmp_cookie_expires_after_days', 120);
+        $cookieDays = (int) LiveConfig::setting('simplecmp_cookie_expires_after_days', 120);
         $cookieDays = $cookieDays > 0 ? min($cookieDays, 395) : 120;
         $config = [
-            'storageName' => $resolver->get('simplecmp_storage_name', 'simplecmp-default') ?: 'simplecmp-default',
+            'storageName' => LiveConfig::setting('simplecmp_storage_name', 'simplecmp-default') ?: 'simplecmp-default',
             'cookieExpiresAfterDays' => $cookieDays,
-            'respectGPC' => (bool) $resolver->get('simplecmp_respect_gpc', false),
+            'respectGPC' => (bool) LiveConfig::setting('simplecmp_respect_gpc', false),
             // An empty or unknown value makes the engine show no banner.
-            'regimeDefault' => in_array($resolver->get('simplecmp_regime_default', 'opt-in'), \SimpleCMP\WpSimpleCmp\Admin\Pages\SettingsPage::REGIMES, true)
-                ? $resolver->get('simplecmp_regime_default', 'opt-in')
+            'regimeDefault' => in_array(LiveConfig::setting('simplecmp_regime_default', 'opt-in'), \SimpleCMP\WpSimpleCmp\Admin\Pages\SettingsPage::REGIMES, true)
+                ? LiveConfig::setting('simplecmp_regime_default', 'opt-in')
                 : 'opt-in',
-            'hideDeclineAll' => (bool) $resolver->get('simplecmp_hide_decline_all', false),
+            'hideDeclineAll' => (bool) LiveConfig::setting('simplecmp_hide_decline_all', false),
         ];
+        if ($preview) {
+            // A fresh name per page view in sessionStorage: the banner opens
+            // every time, and the manager's real consent stays untouched.
+            $config['storageName'] = 'simplecmp-preview-' . wp_generate_password(8, false);
+            $config['storageMethod'] = 'sessionStorage';
+        }
         // The bundle reads `privacyPolicy` / `imprint` (string or per-language
         // map); `privacyPolicyUrl` / `imprintUrl` are only translation keys.
-        $privacy = trim((string) $resolver->get('simplecmp_privacy_policy_url', ''));
+        $privacy = trim((string) LiveConfig::setting('simplecmp_privacy_policy_url', ''));
         if ($privacy === '' && function_exists('get_privacy_policy_url')) {
             $privacy = (string) get_privacy_policy_url();
         }
         if ($privacy !== '') {
             $config['privacyPolicy'] = $privacy;
         }
-        $imprint = trim((string) $resolver->get('simplecmp_imprint_url', ''));
+        $imprint = trim((string) LiveConfig::setting('simplecmp_imprint_url', ''));
         if ($imprint !== '') {
             $config['imprint'] = $imprint;
         }
 
-        $triggerLabel = trim((string) $resolver->get('simplecmp_floating_trigger_label', ''));
-        if ($triggerLabel !== '') {
-            $config['floatingTrigger'] = ['label' => $triggerLabel];
+        // The floating button is how visitors withdraw consent later
+        // (Art. 7(3) GDPR); on unless switched off in the settings.
+        if (LiveConfig::setting('simplecmp_floating_trigger_enabled', '1') === '1') {
+            $triggerLabel = trim((string) LiveConfig::setting('simplecmp_floating_trigger_label', ''));
+            $config['floatingTrigger'] = $triggerLabel !== '' ? ['label' => $triggerLabel] : true;
         }
 
         // Universal Blocking, browser side: the runtime patches gate scripts,
         // iframes and pixels injected by JavaScript, which the server-side
         // Rewriter never sees. Same allowlist as the Rewriter.
-        if ($resolver->get('simplecmp_universal_blocking_enabled', false)) {
+        if (LiveConfig::setting('simplecmp_universal_blocking_enabled', false)) {
             $allowlist = array_values(array_filter(array_map(
                 'trim',
-                explode("\n", str_replace("\r", '', (string) $resolver->get('simplecmp_universal_blocking_allowlist', '')))
+                explode("\n", str_replace("\r", '', (string) LiveConfig::setting('simplecmp_universal_blocking_allowlist', '')))
             )));
             $config['interceptRuntime'] = [
                 'universalBlock' => true,
@@ -153,14 +160,18 @@ class Assets
         // receiver refuses every POST, so the bridge would fail silently.
         // An explicit URL (WP-CLI option) wins; the settings switch uses
         // this site's own webhook.
-        $bridgeUrl = $resolver->get('simplecmp_cms_bridge_url', '');
-        if (!$bridgeUrl && $resolver->get('simplecmp_cms_bridge_enabled', false)) {
+        $bridgeUrl = LiveConfig::setting('simplecmp_cms_bridge_url', '');
+        if (!$bridgeUrl && LiveConfig::setting('simplecmp_cms_bridge_enabled', false)) {
             $bridgeUrl = rest_url('simplecmp/webhook');
         }
         // Discover sweep (admin only): report to this site's own webhook
         // even when no bridge is configured for visitors.
         if (!$bridgeUrl && Discover::active()) {
             $bridgeUrl = rest_url('simplecmp/webhook');
+        }
+        // A preview is not a visitor: nothing it sees is reported.
+        if ($preview && !Discover::active()) {
+            $bridgeUrl = '';
         }
         if ($bridgeUrl && (new BridgeSecretProvider())->hasSecret()) {
             $source = self::bridgeSource((string) $config['storageName']);
@@ -182,11 +193,15 @@ class Assets
 
         // Consent log: every decision is POSTed with the hash of the banner
         // configuration it was made on. Same source-bound token as the bridge.
-        $consentLogUrl = $resolver->get('simplecmp_consent_log_url', '');
-        if (!$consentLogUrl && $resolver->get('simplecmp_consent_log_enabled', false)) {
+        $consentLogUrl = LiveConfig::setting('simplecmp_consent_log_url', '');
+        if (!$consentLogUrl && LiveConfig::setting('simplecmp_consent_log_enabled', false)) {
             $consentLogUrl = rest_url('simplecmp/v1/consent-log');
         }
-        if ($consentLogUrl && (new BridgeSecretProvider())->hasSecret()) {
+        // The decision is logged with the hash of the published configuration
+        // it was made on. A preview or discover request renders the draft,
+        // which has no such version: no log entry.
+        $configVersion = LiveConfig::version();
+        if ($consentLogUrl && $configVersion !== '' && (new BridgeSecretProvider())->hasSecret()) {
             $source = self::bridgeSource((string) $config['storageName']);
             $nonce = (new BridgeNonceService())->issue($source);
             if (isset($nonce['token'])) {
@@ -197,13 +212,13 @@ class Assets
                         'token' => $nonce['token'],
                         'refreshUrl' => add_query_arg('source', $source, rest_url('simplecmp/v1/bridge-nonce')),
                     ],
-                    'configVersion' => (new ConfigSnapshotService())->snapshotIfChanged($site, 'fe-bootstrap'),
+                    'configVersion' => $configVersion,
                 ];
             }
         }
 
         // Services: name = service id (the consent key), texts as translations.
-        [$services, $serviceTranslations] = RuntimeServices::build($serviceRepo->findAll());
+        [$services, $serviceTranslations] = RuntimeServices::build(LiveConfig::services());
         [$services, $serviceTranslations] = RuntimeServices::withConsentCookie(
             $services,
             $serviceTranslations,
@@ -217,9 +232,8 @@ class Assets
         // adapter, not the token set; the informal register ("Du") is a
         // per-language flag in `tones`. Colours and position are applied
         // as shadow-DOM CSS, see ThemeStyles.
-        $theme = $themeRepo->findBySite($site);
-        $tokens = $theme && $theme->tokens ? json_decode($theme->tokens, true) : null;
-        if (is_array($tokens)) {
+        $tokens = LiveConfig::theme();
+        if ($tokens !== []) {
             $preset = (string) ($tokens['preset'] ?? 'default');
             $preset = $preset === 'tailwind' ? 'tailwind4' : $preset; // designer key vs adapter name
             if (in_array($preset, ['bootstrap5', 'tailwind4', 'bulma', 'pico'], true)) {
@@ -231,9 +245,8 @@ class Assets
         }
 
         // Translation overrides
-        $overrides = $overrideRepo->getOverrides($site);
-        $overrides = $overrides ? json_decode($overrides, true) : null;
-        if (is_array($overrides)) {
+        $overrides = LiveConfig::translations();
+        if ($overrides !== []) {
             $config['translations'][$currentLang] = array_replace_recursive(
                 $config['translations'][$currentLang] ?? [],
                 $overrides
@@ -280,12 +293,10 @@ class Assets
      */
     private static function collectTrackers(): array
     {
-        global $wpdb;
-        $trackerRepo = new ManagedTrackerRepository($wpdb);
         $registry = new TrackerRegistry();
 
         $entries = [];
-        foreach ($trackerRepo->findBySite('default') as $tracker) {
+        foreach (LiveConfig::trackers() as $tracker) {
             $provider = $registry->get((string) $tracker->tracker_type);
             if (!$provider) {
                 continue;

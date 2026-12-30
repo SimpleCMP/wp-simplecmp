@@ -33,9 +33,15 @@ function simplecmp_uninstall_site(): void
         'simplecmp_audit_retention_logs',
         'simplecmp_active_settings',
         'simplecmp_publish_locks',
+        'simplecmp_publish_events',
     ];
     foreach ($tables as $table) {
         $wpdb->query('DROP TABLE IF EXISTS `' . esc_sql($wpdb->prefix . $table) . '`');
+    }
+
+    // The Editor role may have been given the SimpleCMP capability.
+    foreach (wp_roles()->role_objects as $simplecmp_role) {
+        $simplecmp_role->remove_cap('manage_simplecmp');
     }
 
     $like = static fn (string $prefix): string => $wpdb->esc_like($prefix) . '%';

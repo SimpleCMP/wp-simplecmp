@@ -35,6 +35,18 @@ final class Upgrader
                     add_option(\SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher::OPTION, $secret !== '' ? $secret : bin2hex(random_bytes(32)), '', false);
                 }
             },
+            // 3: draft/publish. The frontend renders the published snapshot
+            //    only; a site already in use keeps its configuration live.
+            //    A fresh install publishes nothing: the setup assistant
+            //    publishes its first version.
+            3 => static function (\wpdb $wpdb): void {
+                Activator::activate(); // creates simplecmp_publish_events
+                $inUse = (string) (new \SimpleCMP\WpSimpleCmp\Service\EffectiveSettingsResolver())->get('simplecmp_enabled', '') === '1'
+                    || (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i', $wpdb->prefix . 'simplecmp_services')) > 0;
+                if ($inUse && \SimpleCMP\WpSimpleCmp\Service\PublishService::liveHash() === '') {
+                    \SimpleCMP\WpSimpleCmp\Service\PublishService::publish('upgrade', 0, 'Configuration before draft/publish was introduced');
+                }
+            },
         ];
     }
 

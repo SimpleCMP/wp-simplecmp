@@ -21,7 +21,7 @@ class LibraryPage
             $serviceId = Request::get('service_id', '');
             if ($action === 'adopt' && $serviceId) {
                 $curator->adoptFromLibrary($serviceId);
-                echo '<div class="notice notice-success"><p>' . sprintf(/* translators: %s: service ID */ esc_html__('Service "%s" adopted.', 'simplecmp'), esc_html($serviceId)) . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . sprintf(/* translators: %s: service ID */ esc_html__('Service "%s" added to the draft.', 'simplecmp'), esc_html($serviceId)) . '</p></div>';
             }
         }
 

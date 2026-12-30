@@ -92,20 +92,22 @@ class ConfigSnapshotRepository extends AbstractRepository
 
     /**
      * Snapshots of a site created before $timestamp that no consent-log row
-     * refers to, excluding the newest snapshot (the live configuration).
+     * refers to, excluding the newest and the live snapshot.
      *
      * @return list<int> ids
      */
-    public function findExpendable(string $site, int $timestamp): array
+    public function findExpendable(string $site, int $timestamp, string $liveHash = ''): array
     {
         $wpdb = $this->wpdb;
         $logs = $wpdb->prefix . 'simplecmp_consent_logs';
+        // The live version stays even when it is old and nobody has decided
+        // on it yet: the frontend renders from it.
         $ids = $wpdb->get_col($wpdb->prepare(
             "SELECT s.id FROM %i s
-             WHERE s.site = %s AND s.created_at < %s
+             WHERE s.site = %s AND s.created_at < %s AND s.version_hash <> %s
                AND s.id <> (SELECT id FROM (SELECT id FROM %i WHERE site = %s ORDER BY created_at DESC, id DESC LIMIT 1) newest)
                AND NOT EXISTS (SELECT 1 FROM %i l WHERE l.site = s.site AND l.version_hash = s.version_hash)",
-            $this->table, $site, wp_date('Y-m-d H:i:s', $timestamp), $this->table, $site, $logs
+            $this->table, $site, wp_date('Y-m-d H:i:s', $timestamp), $liveHash, $this->table, $site, $logs
         ));
         return array_map('intval', $ids ?: []);
     }

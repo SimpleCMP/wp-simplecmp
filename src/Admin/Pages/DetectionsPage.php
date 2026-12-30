@@ -47,7 +47,7 @@ class DetectionsPage
 
         echo '<div class="wrap">';
         echo '<h1 class="wp-heading-inline">' . esc_html__('Detections', 'simplecmp') . '</h1>';
-        echo '<a href="' . esc_url(admin_url('admin.php?page=simplecmp&action=discover')) . '" class="page-title-action">' . esc_html__('Discover Trackers', 'simplecmp') . '</a>';
+        echo '<a href="' . esc_url(admin_url('admin.php?page=simplecmp-detections&action=discover')) . '" class="page-title-action">' . esc_html__('Discover Trackers', 'simplecmp') . '</a>';
         echo '<hr class="wp-header-end">';
 
         // Filter tabs
@@ -59,12 +59,12 @@ class DetectionsPage
         foreach ($filters as $key => $label) {
             $current = $filter === $key ? ' current' : '';
             $count = $repo->countAll(['dismissed' => $key === 'dismissed']);
-            echo '<li><a href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$key}")) . '" class="' . esc_attr($current) . '">' . esc_html($label) . ' <span class="count">(' . (int) $count . ')</span></a> |</li>';
+            echo '<li><a href="' . esc_url(admin_url("admin.php?page=simplecmp-detections&filter={$key}")) . '" class="' . esc_attr($current) . '">' . esc_html($label) . ' <span class="count">(' . (int) $count . ')</span></a> |</li>';
         }
         echo '</ul>';
 
         // Bulk actions form
-        echo '<form method="post" action="' . esc_url(admin_url('admin.php?page=simplecmp&filter=' . $filter)) . '">';
+        echo '<form method="post" action="' . esc_url(admin_url('admin.php?page=simplecmp-detections&filter=' . $filter)) . '">';
         wp_nonce_field('simplecmp_action');
 
         echo '<div class="tablenav top">';
@@ -87,7 +87,7 @@ class DetectionsPage
             echo '<span class="displaying-num">' . esc_html(sprintf(/* translators: %s: number of list entries */ _n('%s item', '%s items', $total, 'simplecmp'), number_format_i18n($total))) . '</span>';
             for ($i = 1; $i <= $totalPages; $i++) {
                 $cls = $i === $page ? 'current' : '';
-                echo '<a class="page-numbers ' . esc_attr($cls) . '" href="' . esc_url(admin_url("admin.php?page=simplecmp&filter={$filter}&paged={$i}")) . '">' . (int) $i . '</a>';
+                echo '<a class="page-numbers ' . esc_attr($cls) . '" href="' . esc_url(admin_url("admin.php?page=simplecmp-detections&filter={$filter}&paged={$i}")) . '">' . (int) $i . '</a>';
             }
             echo '</div>';
         }
@@ -133,16 +133,16 @@ class DetectionsPage
             echo '<td>';
 
             if ($state === 'recognised') {
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=approve&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Approve', 'simplecmp') . '</a> ';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp-detections&action=approve&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Approve', 'simplecmp') . '</a> ';
             }
             if ($state === 'unknown') {
                 echo '<a href="' . esc_url(admin_url("admin.php?page=simplecmp-services&action=new&detection={$detection->id}")) . '" class="button button-small">' . esc_html__('Curate', 'simplecmp') . '</a> ';
             }
             if ($state !== 'dismissed') {
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=dismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Dismiss', 'simplecmp') . '</a>';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp-detections&action=dismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Dismiss', 'simplecmp') . '</a>';
             } else {
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=undismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Restore', 'simplecmp') . '</a> ';
-                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp&action=purge&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small" onclick="return confirm(\'' . esc_js(__('Delete permanently?', 'simplecmp')) . '\')">' . esc_html__('Delete', 'simplecmp') . '</a>';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp-detections&action=undismiss&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small">' . esc_html__('Restore', 'simplecmp') . '</a> ';
+                echo '<a href="' . esc_url(wp_nonce_url(admin_url("admin.php?page=simplecmp-detections&action=purge&id={$detection->id}"), 'simplecmp_action')) . '" class="button button-small" onclick="return confirm(\'' . esc_js(__('Delete permanently?', 'simplecmp')) . '\')">' . esc_html__('Delete', 'simplecmp') . '</a>';
             }
 
             echo '</td></tr>';
@@ -195,36 +195,7 @@ class DetectionsPage
         if (!$detection) return;
 
         $serviceCurator = new \SimpleCMP\WpSimpleCmp\Service\ServiceCurator();
-        $library = new \SimpleCMP\WpSimpleCmp\Library\ServicesLibrary();
-
-        // Cookies match by name (plain, /regex/ or {name, requireOrigin}),
-        // resources by host and path: a path-scoped origin beats a host
-        // match, so a Maps embed adopts Google Maps rather than Google.
-        $isCookie = $detection->kind === 'cookie';
-        [$host, $path] = $isCookie
-            ? ['', null]
-            : \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::hostAndPath((string) $detection->identifier, $detection->origin ?: null);
-
-        $bestId = null;
-        $bestRank = \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::NONE;
-        foreach ($library->all() as $entry) {
-            $matches = $entry['matches'] ?? [];
-            if ($isCookie) {
-                if (\SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::cookieMatches((string) $detection->identifier, $matches['cookies'] ?? [])) {
-                    $bestId = $entry['service_id'] ?? null;
-                    break;
-                }
-                continue;
-            }
-            $rank = \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::rank($host, $path, array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []));
-            if ($rank > $bestRank) {
-                $bestRank = $rank;
-                $bestId = $entry['service_id'] ?? null;
-                if ($rank === \SimpleCMP\WpSimpleCmp\Service\LibraryMatcher::PATH) {
-                    break;
-                }
-            }
-        }
+        $bestId = (new \SimpleCMP\WpSimpleCmp\Service\DetectionListPresenter())->bestLibraryMatch($detection);
         if ($bestId) {
             $serviceCurator->adoptFromLibrary($bestId);
         }

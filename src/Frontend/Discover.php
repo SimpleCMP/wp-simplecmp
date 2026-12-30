@@ -31,7 +31,7 @@ final class Discover
     public static function active(): bool
     {
         return \SimpleCMP\WpSimpleCmp\Support\Request::get(self::PARAM) === '1'
-            && function_exists('current_user_can') && current_user_can('manage_options');
+            && function_exists('current_user_can') && current_user_can(\SimpleCMP\WpSimpleCmp\Core\Capability::MANAGE);
     }
 
     /** Detection source for this site (same as the bridge envelope's). */

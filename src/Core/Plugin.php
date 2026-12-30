@@ -32,20 +32,17 @@ class Plugin
     public function boot(): void
     {
         add_action('plugins_loaded', [Upgrader::class, 'maybeUpgrade']);
+        Capability::register();
+        \SimpleCMP\WpSimpleCmp\Frontend\Preview::register();
         add_action('init', [$this, 'initPlugin']);
         add_action('admin_menu', [Menu::class, 'register']);
+        \SimpleCMP\WpSimpleCmp\Admin\PublishActions::register();
+        \SimpleCMP\WpSimpleCmp\Admin\SetupNotice::register();
         add_action('admin_enqueue_scripts', [\SimpleCMP\WpSimpleCmp\Admin\Assets::class, 'enqueue']);
         add_action('wp_enqueue_scripts', [FrontendAssets::class, 'enqueue']);
-        add_action('init', function() {
-            if (is_admin() || wp_doing_ajax() || wp_doing_cron()) return;
-            $resolver = new \SimpleCMP\WpSimpleCmp\Service\EffectiveSettingsResolver();
-            if ($resolver->get('simplecmp_universal_blocking_enabled', false)) {
-                ob_start(function ($buf) {
-                    return \SimpleCMP\WpSimpleCmp\Frontend\Rewriter::rewrite($buf);
-                });
-            }
-        }, 1);
+        add_action('init', [\SimpleCMP\WpSimpleCmp\Frontend\Rewriter::class, 'startBufferingHeader'], 1);
         add_filter('wp_headers', [CspHeaders::class, 'extend']);
+        add_action('init', [\SimpleCMP\WpSimpleCmp\Frontend\Shortcodes::class, 'register']);
         add_action('rest_api_init', [ApiRouter::class, 'register']);
 
         add_action('init', static function (): void {

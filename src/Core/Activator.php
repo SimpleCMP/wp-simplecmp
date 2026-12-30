@@ -200,6 +200,19 @@ class Activator
             KEY last_activity_at (last_activity_at)
         ", $charsetCollate);
 
+        self::createTable("{$prefix}simplecmp_publish_events", "
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            site varchar(100) NOT NULL DEFAULT '',
+            version_hash char(64) NOT NULL DEFAULT '',
+            trigger_event varchar(32) NOT NULL DEFAULT '',
+            user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            note varchar(500) NOT NULL DEFAULT '',
+            PRIMARY KEY  (id),
+            KEY site_created (site, created_at),
+            KEY version_hash (version_hash)
+        ", $charsetCollate);
+
         add_option('wp_simplecmp_version', WP_SIMPLECMP_VERSION);
         // Fresh tables already have the current schema; existing ones are
         // brought up to date by Upgrader::maybeUpgrade().
@@ -212,6 +225,8 @@ class Activator
         add_option('simplecmp_regime_default', 'opt-in');
         // The consent log is the proof of consent the readme promises.
         add_option('simplecmp_consent_log_enabled', '1');
+        // Visitors must be able to withdraw consent at any time (Art. 7(3) GDPR).
+        add_option('simplecmp_floating_trigger_enabled', '1');
 
         // Generate bridge secret if not configured and not in env
         if (!get_option('simplecmp_bridge_secret') && !defined('SIMPLECMP_BRIDGE_SECRET')) {

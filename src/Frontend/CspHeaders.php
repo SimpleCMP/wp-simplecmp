@@ -3,7 +3,6 @@
 namespace SimpleCMP\WpSimpleCmp\Frontend;
 
 use SimpleCMP\WpSimpleCmp\Service\EffectiveSettingsResolver;
-use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
 
 class CspHeaders
 {
@@ -29,9 +28,8 @@ class CspHeaders
             }
         }
 
-        global $wpdb;
-        $serviceRepo = new ServiceRepository($wpdb);
-        $services = $serviceRepo->findAll();
+        // The published services: CSP must allow what the live banner can release.
+        $services = LiveConfig::services();
 
         if (empty($services)) {
             return $headers;

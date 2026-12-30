@@ -2,10 +2,7 @@
 
 namespace SimpleCMP\WpSimpleCmp\Frontend;
 
-use SimpleCMP\WpSimpleCmp\Service\EffectiveSettingsResolver;
 use SimpleCMP\WpSimpleCmp\Service\LibraryMatcher;
-use SimpleCMP\WpSimpleCmp\Database\Repositories\AllowedStylesheetHostRepository;
-use SimpleCMP\WpSimpleCmp\Database\Repositories\ServiceRepository;
 
 class Rewriter
 {
@@ -15,12 +12,18 @@ class Rewriter
     {
         if (self::$active) return;
 
-        if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
+        // Only pages for visitors. Not under WP-CLI either: a command that
+        // deletes the plugin would leave the buffer callback without its
+        // classes at shutdown.
+        if (is_admin() || wp_doing_ajax() || wp_doing_cron() || (\defined('WP_CLI') && \WP_CLI)) {
             return;
         }
 
-        $resolver = new EffectiveSettingsResolver();
-        if (!$resolver->get('simplecmp_universal_blocking_enabled', false)) {
+        // Blocking without a banner would leave visitors no way to consent.
+        if (!LiveConfig::setting('simplecmp_enabled', false) && !Preview::active() && !Discover::active()) {
+            return;
+        }
+        if (!LiveConfig::setting('simplecmp_universal_blocking_enabled', false)) {
             return;
         }
 
@@ -41,19 +44,14 @@ class Rewriter
             return $buffer;
         }
 
-        $resolver = new EffectiveSettingsResolver();
-        $allowlistStr = $resolver->get('simplecmp_universal_blocking_allowlist', '');
+        $allowlistStr = (string) LiveConfig::setting('simplecmp_universal_blocking_allowlist', '');
         $allowlist = array_filter(array_map('trim', explode("\n", str_replace("\r", '', $allowlistStr))));
-        $blockStylesheets = $resolver->get('simplecmp_universal_blocking_block_stylesheets', false);
+        $blockStylesheets = (bool) LiveConfig::setting('simplecmp_universal_blocking_block_stylesheets', false);
 
-        $siteHost = wp_parse_url(home_url(), PHP_URL_HOST);
+        $siteHost = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
 
-        global $wpdb;
-        $stylesheetRepo = new AllowedStylesheetHostRepository($wpdb);
-        $allowedStylesheetHosts = array_map(fn($row) => $row->host, $stylesheetRepo->findBySource('default'));
-
-        $serviceRepo = new ServiceRepository($wpdb);
-        $registryServices = $serviceRepo->findAll();
+        $allowedStylesheetHosts = LiveConfig::stylesheetHosts();
+        $registryServices = LiveConfig::services();
         $discover = Discover::active();
 
         [$masked, $rawTextBodies] = self::maskRawTextElements($buffer);
@@ -77,7 +75,7 @@ class Rewriter
             $src = $el->getAttribute('src');
             if (empty($src) || $el->hasAttribute('data-name') || $el->hasAttribute('data-no-rewrite')) continue;
             $host = wp_parse_url($src, PHP_URL_HOST);
-            if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
+            if (!$host || strtolower($host) === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
             $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
             if (!$resolution) continue;
@@ -97,7 +95,7 @@ class Rewriter
             $src = $el->getAttribute('src');
             if (empty($src) || $src === 'about:blank' || $el->hasAttribute('data-name') || $el->hasAttribute('data-no-rewrite')) continue;
             $host = wp_parse_url($src, PHP_URL_HOST);
-            if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
+            if (!$host || strtolower($host) === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
             $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
             if (!$resolution) continue;
@@ -111,18 +109,61 @@ class Rewriter
             }
         }
 
-        // Rewrite tagged <img data-name="..."> images
+        // Third-party <img>: tagged ones (data-name set by hand) and images
+        // from a host of a registered service, e.g. a static map. `srcset`
+        // would still load in the browser, and the engine restores only
+        // `src` on consent — so it is taken out (kept in data-srcset).
         foreach (iterator_to_array($dom->getElementsByTagName('img')) as $el) {
-            $dataName = $el->getAttribute('data-name');
-            if (!$dataName || $el->hasAttribute('data-src')) continue;
+            if ($el->hasAttribute('data-src') || $el->hasAttribute('data-no-rewrite')) continue;
             $src = $el->getAttribute('src');
-            if (empty($src) || $src === 'about:blank') continue;
+            if (empty($src) || str_starts_with($src, 'data:') || $src === 'about:blank') continue;
             $host = wp_parse_url($src, PHP_URL_HOST);
-            if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
+            if (!$host || strtolower($host) === $siteHost || self::isAllowed($host, $allowlist)) continue;
 
+            if (!$el->getAttribute('data-name')) {
+                $resolution = self::resolveService($host, self::urlPath($src), $registryServices);
+                if (!$resolution) continue;
+                $el->setAttribute('data-name', $resolution['service_id']);
+            }
             $el->setAttribute('data-src', $src);
             $el->setAttribute('data-blocked-source', $host);
-            $el->setAttribute('src', 'about:blank');
+            // No src at all: `about:blank` is no image URL and browsers
+            // log a failed request for it.
+            $el->removeAttribute('src');
+            if ($el->hasAttribute('srcset')) {
+                $el->setAttribute('data-srcset', $el->getAttribute('srcset'));
+                $el->removeAttribute('srcset');
+            }
+            if ($discover) {
+                Discover::recordBlocked('image', $src, $host);
+            }
+        }
+
+        // Resource hints (preconnect, dns-prefetch, preload, …) to a
+        // service host open a connection before consent; neutralised like
+        // in the TYPO3 extension. Stylesheets, icons and canonical links are
+        // not touched here.
+        foreach (iterator_to_array($dom->getElementsByTagName('link')) as $el) {
+            $rels = preg_split('/\s+/', strtolower(trim($el->getAttribute('rel')))) ?: [];
+            if (array_intersect($rels, ['preconnect', 'dns-prefetch', 'preload', 'prefetch', 'modulepreload', 'prerender']) === []) continue;
+            if ($el->hasAttribute('data-name') || $el->hasAttribute('data-href') || $el->hasAttribute('data-no-rewrite')) continue;
+            $href = $el->getAttribute('href');
+            if (empty($href)) continue;
+            // dns-prefetch/preconnect hrefs are often protocol-relative ("//host").
+            $host = wp_parse_url(str_starts_with($href, '//') ? 'https:' . $href : $href, PHP_URL_HOST);
+            if (!$host || strtolower($host) === $siteHost || self::isAllowed($host, $allowlist)) continue;
+
+            $resolution = self::resolveService($host, self::urlPath($href), $registryServices);
+            if (!$resolution) continue;
+
+            // The engine restores a <link> from data-href on consent.
+            $el->setAttribute('data-name', $resolution['service_id']);
+            $el->setAttribute('data-href', $href);
+            $el->setAttribute('data-blocked-source', $host);
+            $el->removeAttribute('href');
+            if ($discover) {
+                Discover::recordBlocked('link', $href, $host);
+            }
         }
 
         // Rewrite third-party <link rel="stylesheet"> (opt-in)
@@ -132,7 +173,7 @@ class Rewriter
                 $href = $el->getAttribute('href');
                 if (empty($href) || $el->hasAttribute('data-href') || $el->hasAttribute('data-no-rewrite')) continue;
                 $host = wp_parse_url($href, PHP_URL_HOST);
-                if (!$host || $host === $siteHost || self::isAllowed($host, $allowlist)) continue;
+                if (!$host || strtolower($host) === $siteHost || self::isAllowed($host, $allowlist)) continue;
                 if (in_array($host, $allowedStylesheetHosts, true)) continue;
 
                 $resolution = self::resolveService($host, self::urlPath($href), $registryServices);
@@ -262,12 +303,16 @@ class Rewriter
 
     private static function isAllowed(string $host, array $allowlist): bool
     {
+        $host = strtolower($host);
         foreach ($allowlist as $allowed) {
-            $allowed = trim($allowed);
-            if (empty($allowed)) continue;
+            $allowed = strtolower(trim($allowed));
+            if ($allowed === '') continue;
             if ($host === $allowed) return true;
+            // "*.example.com" covers example.com and its subdomains — but not
+            // "evilexample.com", hence the dot.
             if (str_starts_with($allowed, '*.')) {
-                if (str_ends_with($host, substr($allowed, 2))) return true;
+                $base = substr($allowed, 2);
+                if ($host === $base || str_ends_with($host, '.' . $base)) return true;
             }
         }
         return false;

@@ -20,3 +20,37 @@
     font-size: 13px;
     margin-left: 8px;
 }
+
+/* Overview, assistant, compliance check */
+.simplecmp-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; padding: 4px 20px 16px; margin: 16px 0; max-width: 1200px; }
+.simplecmp-card-highlight { border-left: 4px solid #2271b1; }
+.simplecmp-card-pending { border-left: 4px solid #dba617; }
+.simplecmp-status { font-size: 15px; font-weight: 600; }
+.simplecmp-status.is-on { color: #00703c; }
+.simplecmp-status.is-off { color: #8a2424; }
+.simplecmp-actions { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.simplecmp-actions form p { margin: 0 0 8px; }
+.simplecmp-preview-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .simplecmp-preview-grid { grid-template-columns: 1fr; } }
+.simplecmp-preview-frame { width: 100%; height: 600px; border: 1px solid #c3c4c7; border-radius: 4px; background: #fff; }
+.simplecmp-check h3 { margin-top: 0; }
+.simplecmp-check-list { margin: 0; }
+.simplecmp-check-item { border-left: 4px solid #c3c4c7; padding: 6px 10px; margin: 0 0 8px; background: #f6f7f7; }
+.simplecmp-check-item p { margin: 4px 0; }
+.simplecmp-check-item.is-passed { border-left-color: #00a32a; }
+.simplecmp-check-item.is-critical { border-left-color: #d63638; background: #fcf0f1; }
+.simplecmp-check-item.is-warning { border-left-color: #dba617; background: #fcf9e8; }
+.simplecmp-check-badge { display: inline-block; min-width: 4.5em; margin-right: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: #50575e; }
+.simplecmp-check-item.is-critical .simplecmp-check-badge { color: #a00; }
+.simplecmp-check-item.is-warning .simplecmp-check-badge { color: #7a5c00; }
+.simplecmp-steps { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 16px 0; padding: 0; counter-reset: step; }
+.simplecmp-steps li { counter-increment: step; margin: 0; padding: 6px 12px; border-radius: 16px; background: #f0f0f1; color: #50575e; }
+.simplecmp-steps li::before { content: counter(step) ". "; }
+.simplecmp-steps li.is-current { background: #2271b1; color: #fff; font-weight: 600; }
+.simplecmp-steps li.is-done a { color: #135e96; }
+.simplecmp-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.simplecmp-layout { display: block; border: 1px solid #c3c4c7; border-radius: 4px; padding: 10px 12px; background: #fff; cursor: pointer; }
+.simplecmp-layout:has(input:checked) { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.simplecmp-wizard details > summary.button { margin: 8px 0; }
+.simplecmp-json { max-height: 480px; overflow: auto; background: #f6f7f7; padding: 10px; font-size: 12px; }
+a.button.disabled { pointer-events: none; }

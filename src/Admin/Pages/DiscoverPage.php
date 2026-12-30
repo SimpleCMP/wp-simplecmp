@@ -14,22 +14,32 @@ final class DiscoverPage
 {
     public static function render(): void
     {
-        $urls = Discover::urls();
-
         echo '<div class="wrap">';
         echo '<h1>' . esc_html__('Discover trackers', 'simplecmp') . '</h1>';
         echo '<p>' . esc_html__('Opens every page below in a hidden frame of this browser tab, for a few seconds each. Everything third-party the page loads or that SimpleCMP blocks is added to the detections. Keep the tab open until the sweep has finished.', 'simplecmp') . '</p>';
 
         if (!(new BridgeSecretProvider())->hasSecret()) {
-            echo '<div class="notice notice-warning inline"><p>' . esc_html__('No bridge secret: cookies and requests seen in the browser cannot be reported, only blocked elements are recorded. Generate a secret under Settings.', 'simplecmp') . '</p></div>';
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__('No signing key: cookies and requests seen in the browser cannot be reported, only blocked elements are recorded. Generate a key under Settings → Signing key.', 'simplecmp') . '</p></div>';
         }
 
+        self::renderSweep(false);
+        echo '<p><a class="button" href="' . esc_url(admin_url('admin.php?page=simplecmp-detections')) . '">' . esc_html__('Back to the detections', 'simplecmp') . '</a></p>';
+        echo '</div>';
+    }
+
+    /**
+     * Start/stop buttons, progress and the hidden frame. Fires the DOM
+     * event `simplecmp-discover-done` when the sweep ends (the setup
+     * assistant waits for it).
+     */
+    public static function renderSweep(bool $autoStart): void
+    {
+        $urls = Discover::urls();
         echo '<p><button type="button" class="button button-primary" id="simplecmp-discover-start">'
             . esc_html(sprintf(/* translators: %d: number of pages */ _n('Scan %d page', 'Scan %d pages', count($urls), 'simplecmp'), count($urls))) . '</button> ';
         echo '<button type="button" class="button" id="simplecmp-discover-stop" disabled>' . esc_html__('Stop', 'simplecmp') . '</button> ';
         echo '<span id="simplecmp-discover-status" aria-live="polite"></span></p>';
         echo '<progress id="simplecmp-discover-progress" max="' . count($urls) . '" value="0" style="width:100%;max-width:40rem"></progress>';
-        echo '<p><a class="button" href="' . esc_url(admin_url('admin.php?page=simplecmp')) . '">' . esc_html__('Back to the detections', 'simplecmp') . '</a></p>';
 
         echo '<details><summary>' . esc_html__('Pages', 'simplecmp') . '</summary><ol>';
         foreach ($urls as $url) {
@@ -46,6 +56,7 @@ final class DiscoverPage
             'running' => /* translators: 1: current page number, 2: total number of pages */ __('Scanning %1$d of %2$d …', 'simplecmp'),
             'done' => /* translators: %d: number of pages */ __('Done: %d pages scanned. The new detections are listed under Detections.', 'simplecmp'),
             'stopped' => /* translators: %d: number of pages */ __('Stopped after %d pages.', 'simplecmp'),
+            'autoStart' => $autoStart,
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
 
         wp_print_inline_script_tag('(function(){'
@@ -60,11 +71,11 @@ final class DiscoverPage
             . 'f.onload=function(){clearTimeout(timer);timer=setTimeout(function(){i++;p.value=i;next();},d.dwellMs);};'
             . 'clearTimeout(timer);timer=setTimeout(function(){i++;p.value=i;next();},d.dwellMs*4);'
             . 'f.src=u.toString();}'
-            . 'function finish(){b.disabled=false;x.disabled=true;f.src="about:blank";}'
+            . 'function finish(){b.disabled=false;x.disabled=true;f.src="about:blank";document.dispatchEvent(new CustomEvent("simplecmp-discover-done"));}'
             . 'b.addEventListener("click",function(){i=0;stop=false;p.value=0;b.disabled=true;x.disabled=false;next();});'
             . 'x.addEventListener("click",function(){stop=true;});'
+            . 'if(d.autoStart){b.click();}'
             . '})();');
 
-        echo '</div>';
     }
 }

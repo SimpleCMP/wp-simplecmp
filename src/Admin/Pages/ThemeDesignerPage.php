@@ -68,10 +68,10 @@ class ThemeDesignerPage
         echo '<h1>' . esc_html__('Theme Designer', 'simplecmp') . '</h1>';
 
         if ($saved) {
-            echo '<div class="notice notice-success"><p>' . esc_html__('Theme saved.', 'simplecmp') . '</p></div>';
+            echo '<div class="notice notice-success"><p>' . esc_html__('Design saved as draft.', 'simplecmp') . '</p></div>';
         }
         if ($reset) {
-            echo '<div class="notice notice-info"><p>' . esc_html__('Theme reset to defaults.', 'simplecmp') . '</p></div>';
+            echo '<div class="notice notice-info"><p>' . esc_html__('Design reset to the defaults in the draft.', 'simplecmp') . '</p></div>';
         }
 
         // Buttons in the brand colour carry white text: warn below WCAG AA.
@@ -115,8 +115,10 @@ class ThemeDesignerPage
         echo '</select></td></tr>';
 
         echo '</table>';
-        submit_button(__('Save Theme', 'simplecmp'));
+        submit_button(__('Save draft', 'simplecmp'));
         echo '</form>';
+        echo '<p><a href="' . esc_url(\SimpleCMP\WpSimpleCmp\Frontend\Preview::url()) . '" target="_blank" rel="noopener">' . esc_html__('Open the preview in a new tab', 'simplecmp') . '</a> · '
+            . '<a href="' . esc_url(admin_url('admin.php?page=simplecmp')) . '">' . esc_html__('Preview, compliance check and publish', 'simplecmp') . '</a></p>';
 
         // Reset button
         echo '<form method="post">';

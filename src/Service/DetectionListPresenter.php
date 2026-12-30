@@ -57,4 +57,38 @@ class DetectionListPresenter
         return 'unknown';
     }
 
+    /**
+     * The library service a detection belongs to. Cookies match by name
+     * (plain, /regex/ or {name, requireOrigin}), resources by host and
+     * path: a path-scoped origin beats a host match, so a Maps embed gives
+     * Google Maps rather than Google.
+     */
+    public function bestLibraryMatch(object $detection): ?string
+    {
+        $isCookie = $detection->kind === 'cookie';
+        [$host, $path] = $isCookie
+            ? ['', null]
+            : LibraryMatcher::hostAndPath((string) $detection->identifier, $detection->origin ?: null);
+
+        $bestId = null;
+        $bestRank = LibraryMatcher::NONE;
+        foreach ($this->library->all() as $entry) {
+            $matches = $entry['matches'] ?? [];
+            if ($isCookie) {
+                if (LibraryMatcher::cookieMatches((string) $detection->identifier, $matches['cookies'] ?? [])) {
+                    return $entry['service_id'] ?? null;
+                }
+                continue;
+            }
+            $rank = LibraryMatcher::rank($host, $path, array_merge($matches['origins'] ?? [], $matches['aliasOrigins'] ?? []));
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $bestId = $entry['service_id'] ?? null;
+                if ($rank === LibraryMatcher::PATH) {
+                    break;
+                }
+            }
+        }
+        return $bestId;
+    }
 }

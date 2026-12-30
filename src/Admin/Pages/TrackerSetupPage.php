@@ -20,35 +20,19 @@ class TrackerSetupPage
         $action = Request::get('action', 'list');
 
         if (Request::isPost() && wp_verify_nonce(Request::post('_wpnonce'), 'simplecmp_tracker_save')) {
-            [$trackerType, $serviceId, $config, $errors] = self::validate(Request::form(), $registry);
-            if ($errors === []) {
-                $serviceNote = self::ensureService($serviceId, $registry->get($trackerType), $config);
-                $repo->insert([
-                    'site' => $site,
-                    'tracker_type' => $trackerType,
-                    'service_id' => $serviceId,
-                    'config' => wp_json_encode($config),
-                ]);
-                echo '<div class="notice notice-success"><p>' . esc_html__('Tracker saved.', 'simplecmp') . ($serviceNote !== '' ? ' ' . esc_html($serviceNote) : '') . '</p></div>';
-                $action = 'list';
-            } else {
-                foreach ($errors as $error) {
-                    echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
-                }
-                $action = 'new';
-            }
+            $action = self::handleSave() ? 'list' : 'new';
         }
 
         if ($action === 'delete' && wp_verify_nonce(Request::get('_wpnonce'), 'simplecmp_tracker_delete')) {
             $id = Request::int('id', 0);
             $repo->softDelete($id);
-            echo '<div class="notice notice-success"><p>' . esc_html__('Tracker deleted.', 'simplecmp') . '</p></div>';
+            echo '<div class="notice notice-success"><p>' . esc_html__('Tag removed from the draft.', 'simplecmp') . '</p></div>';
         }
 
         $trackers = $repo->findBySite($site);
 
         echo '<div class="wrap">';
-        echo '<h1 class="wp-heading-inline">' . esc_html__('Tracker Setup', 'simplecmp') . '</h1>';
+        echo '<h1 class="wp-heading-inline">' . esc_html__('Analytics & Tags', 'simplecmp') . '</h1>';
         echo '<a href="' . esc_url(admin_url('admin.php?page=simplecmp-trackers&action=new')) . '" class="page-title-action">' . esc_html__('Add Tracker', 'simplecmp') . '</a>';
         echo '<hr class="wp-header-end">';
 
@@ -59,6 +43,32 @@ class TrackerSetupPage
         }
 
         echo '</div>';
+    }
+
+    /**
+     * Saves the posted tracker form (nonce checked by the caller) and
+     * prints the outcome as notices. Also used by the setup assistant.
+     */
+    public static function handleSave(): bool
+    {
+        global $wpdb;
+        $registry = new TrackerRegistry();
+        [$trackerType, $serviceId, $config, $errors] = self::validate(Request::form(), $registry);
+        if ($errors !== []) {
+            foreach ($errors as $error) {
+                echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
+            }
+            return false;
+        }
+        $serviceNote = self::ensureService($serviceId, $registry->get($trackerType), $config);
+        (new ManagedTrackerRepository($wpdb))->insert([
+            'site' => 'default',
+            'tracker_type' => $trackerType,
+            'service_id' => $serviceId,
+            'config' => wp_json_encode($config),
+        ]);
+        echo '<div class="notice notice-success"><p>' . esc_html__('Tracker saved as draft.', 'simplecmp') . ($serviceNote !== '' ? ' ' . esc_html($serviceNote) : '') . '</p></div>';
+        return true;
     }
 
     private static function renderList(array $trackers, TrackerRegistry $registry): void
@@ -95,7 +105,7 @@ class TrackerSetupPage
         echo '</tbody></table>';
     }
 
-    private static function renderForm(TrackerRegistry $registry): void
+    public static function renderForm(TrackerRegistry $registry, string $submitLabel = ''): void
     {
         echo '<form method="post">';
         wp_nonce_field('simplecmp_tracker_save');
@@ -138,16 +148,11 @@ class TrackerSetupPage
         echo '</td></tr>';
 
         echo '</table>';
-        submit_button(__('Save Tracker', 'simplecmp'));
+        submit_button($submitLabel !== '' ? $submitLabel : __('Save Tracker', 'simplecmp'));
         echo '</form>';
 
-        // JavaScript to toggle fields based on selected tracker type
-        echo '<script>
-        document.getElementById("simplecmp-tracker-type").addEventListener("change", function() {
-            document.querySelectorAll(".simplecmp-field-set").forEach(function(el) { el.style.display = "none"; });
-            document.querySelectorAll(".simplecmp-field-set." + this.value).forEach(function(el) { el.style.display = ""; });
-        });
-        </script>';
+        // Show the fields of the selected tracker type.
+        wp_print_inline_script_tag('document.getElementById("simplecmp-tracker-type").addEventListener("change",function(){var v=this.value;document.querySelectorAll(".simplecmp-field-set").forEach(function(el){el.style.display=el.classList.contains(v)?"":"none";});});');
     }
 
     /** Input format per tracker type: field => regex. */

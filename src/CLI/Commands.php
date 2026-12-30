@@ -13,7 +13,8 @@ class Commands
     public static function register(): void
     {
         \WP_CLI::add_command('simplecmp generate-bridge-secret', [self::class, 'generateBridgeSecret']);
-        \WP_CLI::add_command('simplecmp snapshot-config', [self::class, 'snapshotConfig']);
+        \WP_CLI::add_command('simplecmp publish', [self::class, 'publish']);
+        \WP_CLI::add_command('simplecmp status', [self::class, 'status']);
         \WP_CLI::add_command('simplecmp audit-retention', [self::class, 'auditRetention']);
         \WP_CLI::add_command('simplecmp export-audit', [self::class, 'exportAudit']);
     }
@@ -47,35 +48,40 @@ class Commands
     }
 
     /**
-     * Capture a config snapshot for audit purposes.
+     * Publish the draft: the current configuration goes live and is stored
+     * as an audit snapshot.
      *
      * ## OPTIONS
      *
-     * [--site=<site>]
-     * : Site identifier (default: 'default')
-     *
-     * [--all-sites]
-     * : Snapshot all sites
+     * [--note=<note>]
+     * : Reason for the change, stored in the publish log.
      *
      * ## EXAMPLES
      *
-     *     wp simplecmp snapshot-config --site=default
-     *     wp simplecmp snapshot-config --all-sites
+     *     wp simplecmp publish --note="Vimeo added"
      */
-    public static function snapshotConfig(array $args, array $assocArgs): void
+    public static function publish(array $args, array $assocArgs): void
     {
-        $site = $assocArgs['site'] ?? 'default';
-
-        global $wpdb;
-        $before = (new ConfigSnapshotRepository($wpdb))->countBySite($site);
-        $versionHash = (new \SimpleCMP\WpSimpleCmp\Service\ConfigSnapshotService())
-            ->snapshotIfChanged($site, 'cli', get_current_user_id());
-
-        if ((new ConfigSnapshotRepository($wpdb))->countBySite($site) === $before) {
-            \WP_CLI::log('Snapshot already exists (identical content). Hash: ' . $versionHash);
-        } else {
-            \WP_CLI::success('Snapshot created. Hash: ' . $versionHash);
+        if (!\SimpleCMP\WpSimpleCmp\Service\PublishService::hasUnpublishedChanges()) {
+            \WP_CLI::log('Nothing to publish. Live version: ' . \SimpleCMP\WpSimpleCmp\Service\PublishService::liveHash());
+            return;
         }
+        $hash = \SimpleCMP\WpSimpleCmp\Service\PublishService::publish('cli', get_current_user_id(), (string) ($assocArgs['note'] ?? ''));
+        \WP_CLI::success('Published. Version: ' . $hash);
+    }
+
+    /**
+     * Show the live version and whether the draft has unpublished changes.
+     *
+     * ## EXAMPLES
+     *
+     *     wp simplecmp status
+     */
+    public static function status(array $args, array $assocArgs): void
+    {
+        $live = \SimpleCMP\WpSimpleCmp\Service\PublishService::liveHash();
+        \WP_CLI::log('Live version: ' . ($live !== '' ? $live : '(nothing published)'));
+        \WP_CLI::log('Unpublished changes: ' . (\SimpleCMP\WpSimpleCmp\Service\PublishService::hasUnpublishedChanges() ? 'yes' : 'no'));
     }
 
     /**
@@ -166,7 +172,7 @@ class Commands
         // whose last decisions were just removed.
         if (in_array($target, ['config-snapshot', 'all'], true)) {
             $snapshotRepo = new ConfigSnapshotRepository($wpdb);
-            $ids = $snapshotRepo->findExpendable($site, $cutoff);
+            $ids = $snapshotRepo->findExpendable($site, $cutoff, \SimpleCMP\WpSimpleCmp\Service\PublishService::liveHash());
             $count = $dryRun ? count($ids) : $snapshotRepo->deleteIds($ids);
             \WP_CLI::log(sprintf('%s: %d config snapshots older than %d days without consent-log references (site=%s)', $dryRun ? 'Would delete' : 'Deleted', $count, $keepDays, $site));
             $retentionLogRepo->log([
@@ -257,6 +263,15 @@ class Commands
             'created_at' => $s->created_at,
             'canonical' => json_decode($s->canonical_json, true),
         ], $rows));
+
+        // Who published which version when, and why.
+        $export['publishEvents'] = array_values(array_map(static fn ($e) => [
+            'created_at' => $e->created_at,
+            'version_hash' => $e->version_hash,
+            'trigger' => $e->trigger_event,
+            'user' => $e->user_id ? (get_userdata((int) $e->user_id)->user_login ?? ('#' . (int) $e->user_id)) : null,
+            'note' => $e->note,
+        ], (new \SimpleCMP\WpSimpleCmp\Database\Repositories\PublishEventRepository($wpdb))->findBySite($site, 100000)));
 
         // Decisions: by visitor (Art. 15), by snapshot, and/or since a date.
         $visitorHash = !empty($assocArgs['visitor']) ? (new \SimpleCMP\WpSimpleCmp\Service\VisitorUuidHasher())->hash(strtolower(trim((string) $assocArgs['visitor']))) : null;

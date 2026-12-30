@@ -51,7 +51,7 @@ final class ServiceEditPage
                     $service = $repo->findById($newId);
                 }
                 $values = self::valuesFromRow($service);
-                echo '<div class="notice notice-success"><p>' . esc_html__('Service saved.', 'simplecmp') . '</p></div>';
+                echo '<div class="notice notice-success"><p>' . esc_html__('Service saved as draft.', 'simplecmp') . '</p></div>';
             }
         }
 

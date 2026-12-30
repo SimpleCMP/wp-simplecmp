@@ -14,6 +14,7 @@ class EffectiveSettingsResolver
         'simplecmp_cookie_expires_after_days',
         'simplecmp_privacy_policy_url',
         'simplecmp_imprint_url',
+        'simplecmp_floating_trigger_enabled',
         'simplecmp_floating_trigger_label',
         'simplecmp_respect_gpc',
         'simplecmp_regime_default',
@@ -86,11 +87,9 @@ class EffectiveSettingsResolver
 
     private function getCurrentSite(): string
     {
-        if (is_multisite()) {
-            $blogId = get_current_blog_id();
-            return 'site_' . $blogId;
-        }
-
+        // Every blog of a network has its own tables (table prefix), and the
+        // settings page stores under 'default'; a per-blog key here would
+        // never find what was saved.
         return 'default';
     }
 
