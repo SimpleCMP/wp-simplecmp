@@ -108,10 +108,10 @@ class ThemeDesignerPage
         }
         echo '</select></td></tr>';
 
-        echo '<tr><th>' . esc_html__('Address Tone', 'simplecmp') . '</th><td>';
+        echo '<tr><th>' . esc_html__('German form of address', 'simplecmp') . '</th><td>';
         echo '<select name="tone">';
-        echo '<option value="sie"' . selected($tone, 'sie', false) . '>Sie</option>';
-        echo '<option value="du"' . selected($tone, 'du', false) . '>Du</option>';
+        echo '<option value="sie"' . selected($tone, 'sie', false) . '>' . esc_html__('Formal (Sie)', 'simplecmp') . '</option>';
+        echo '<option value="du"' . selected($tone, 'du', false) . '>' . esc_html__('Informal (du)', 'simplecmp') . '</option>';
         echo '</select></td></tr>';
 
         echo '</table>';

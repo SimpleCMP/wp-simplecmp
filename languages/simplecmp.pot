@@ -1,15 +1,15 @@
 # Copyright (C) 2026 SimpleCMP
-# This file is distributed under the BSD-3-Clause.
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
 "Project-Id-Version: SimpleCMP – Consent Manager 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/SimpleCMP/wp-simplecmp/issues\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/simplecmp\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T23:27:46+01:00\n"
+"POT-Creation-Date: 2026-12-30T01:22:52+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: simplecmp\n"
@@ -73,7 +73,7 @@ msgstr ""
 
 #: src/Admin/Menu.php:75
 #: src/Admin/Menu.php:76
-msgid "DSGVO Auskunft"
+msgid "Data Access Request"
 msgstr ""
 
 #: src/Admin/Menu.php:84
@@ -163,7 +163,7 @@ msgid "Visitor UUID is required."
 msgstr ""
 
 #: src/Admin/Pages/AuskunftPage.php:27
-msgid "DSGVO Art. 15 — Auskunft"
+msgid "Data access request (Art. 15 GDPR)"
 msgstr ""
 
 #: src/Admin/Pages/AuskunftPage.php:28
@@ -681,115 +681,123 @@ msgstr ""
 msgid "Delete this service?"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:75
+#: src/Admin/Pages/SettingsPage.php:85
 msgid "SimpleCMP Settings"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:76
-msgid "Settings in this section are banner-content (DSGVO-relevant) and override YAML/deployment defaults when confirmed."
+#: src/Admin/Pages/SettingsPage.php:86
+msgid "After a change, the next page view stores a snapshot of the banner configuration; every consent decision in the log refers to the snapshot that was live when it was made."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:79
+#: src/Admin/Pages/SettingsPage.php:89
 msgid "Settings saved."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:83
+#: src/Admin/Pages/SettingsPage.php:93
 msgid "No privacy policy URL: the banner shows no link to your privacy policy, which the GDPR requires before consent is asked for. Enter it below or set a privacy policy page under Settings → Privacy."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:90
+#: src/Admin/Pages/SettingsPage.php:100
 msgid "Enable SimpleCMP"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:91
+#: src/Admin/Pages/SettingsPage.php:101
 msgid "Storage Name"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:92
+#: src/Admin/Pages/SettingsPage.php:102
 msgid "Consent cookie lifetime (days)"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:93
+#: src/Admin/Pages/SettingsPage.php:103
 msgid "Privacy Policy URL"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:94
+#: src/Admin/Pages/SettingsPage.php:104
 msgid "Imprint URL"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:95
+#: src/Admin/Pages/SettingsPage.php:105
 msgid "Floating Trigger Label"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:96
+#: src/Admin/Pages/SettingsPage.php:106
 msgid "Respect GPC Signal"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:97
+#: src/Admin/Pages/SettingsPage.php:107
 msgid "Default Consent Regime"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:98
+#: src/Admin/Pages/SettingsPage.php:108
 msgid "Hide \"Decline All\""
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:99
+#: src/Admin/Pages/SettingsPage.php:109
 msgid "Universal Blocking"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:100
+#: src/Admin/Pages/SettingsPage.php:110
 msgid "Block Third-Party Stylesheets"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:101
-msgid "Universal Blocking Allowlist"
+#: src/Admin/Pages/SettingsPage.php:111
+msgid "Record consent decisions (consent log, proof under Art. 7(1) GDPR)"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:101
-msgid "one host per line, e.g. cdn.example.com"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:104
-msgid "Save Settings"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:108
-msgid "Uninstall"
+#: src/Admin/Pages/SettingsPage.php:112
+msgid "Report unknown cookies and third-party requests seen in visitors' browsers to Detections"
 msgstr ""
 
 #: src/Admin/Pages/SettingsPage.php:113
-msgid "Delete all SimpleCMP data when the plugin is deleted"
+msgid "Universal Blocking Allowlist"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:114
-msgid "Off by default. The consent log is your proof of consent (Art. 7(1) GDPR); deleting it removes that proof for all past visitors. Export what you need first."
+#: src/Admin/Pages/SettingsPage.php:113
+msgid "one host per line, e.g. cdn.example.com"
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:115
-msgid "Save"
-msgstr ""
-
-#: src/Admin/Pages/SettingsPage.php:119
-msgid "Bridge Secret"
+#: src/Admin/Pages/SettingsPage.php:116
+msgid "Save Settings"
 msgstr ""
 
 #: src/Admin/Pages/SettingsPage.php:120
-msgid "HMAC secret for CMS-bridge webhook authentication."
+msgid "Uninstall"
 msgstr ""
 
 #: src/Admin/Pages/SettingsPage.php:125
-msgid "No bridge secret configured. Webhook endpoints are unauthenticated."
+msgid "Delete all SimpleCMP data when the plugin is deleted"
+msgstr ""
+
+#: src/Admin/Pages/SettingsPage.php:126
+msgid "Off by default. The consent log is your proof of consent (Art. 7(1) GDPR); deleting it removes that proof for all past visitors. Export what you need first."
 msgstr ""
 
 #: src/Admin/Pages/SettingsPage.php:127
-msgid "Generate Bridge Secret"
+msgid "Save"
+msgstr ""
+
+#: src/Admin/Pages/SettingsPage.php:131
+msgid "Bridge Secret"
 msgstr ""
 
 #: src/Admin/Pages/SettingsPage.php:132
+msgid "HMAC secret for CMS-bridge webhook authentication."
+msgstr ""
+
+#: src/Admin/Pages/SettingsPage.php:137
+msgid "No bridge secret configured. Webhook endpoints are unauthenticated."
+msgstr ""
+
+#: src/Admin/Pages/SettingsPage.php:139
+msgid "Generate Bridge Secret"
+msgstr ""
+
+#: src/Admin/Pages/SettingsPage.php:144
 msgid "Bridge secret generated successfully."
 msgstr ""
 
-#: src/Admin/Pages/SettingsPage.php:152
+#: src/Admin/Pages/SettingsPage.php:164
 msgid "How long a decision is remembered. 120 days is common; more than 13 months is not recommended by EU supervisory authorities."
 msgstr ""
 
@@ -868,7 +876,15 @@ msgid "Banner Position"
 msgstr ""
 
 #: src/Admin/Pages/ThemeDesignerPage.php:111
-msgid "Address Tone"
+msgid "German form of address"
+msgstr ""
+
+#: src/Admin/Pages/ThemeDesignerPage.php:113
+msgid "Formal (Sie)"
+msgstr ""
+
+#: src/Admin/Pages/ThemeDesignerPage.php:114
+msgid "Informal (du)"
 msgstr ""
 
 #: src/Admin/Pages/ThemeDesignerPage.php:118

@@ -72,8 +72,8 @@ class Menu
 
         add_submenu_page(
             'simplecmp',
-            __('DSGVO Auskunft', 'simplecmp'),
-            __('DSGVO Auskunft', 'simplecmp'),
+            __('Data Access Request', 'simplecmp'),
+            __('Data Access Request', 'simplecmp'),
             'manage_options',
             'simplecmp-auskunft',
             [Pages\AuskunftPage::class, 'render']

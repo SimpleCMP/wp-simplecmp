@@ -83,7 +83,7 @@ class SettingsPage
 
         echo '<div class="wrap">';
         echo '<h1>' . esc_html__('SimpleCMP Settings', 'simplecmp') . '</h1>';
-        echo '<p class="description">' . esc_html__('Settings in this section are banner-content (DSGVO-relevant) and override YAML/deployment defaults when confirmed.', 'simplecmp') . '</p>';
+        echo '<p class="description">' . esc_html__('After a change, the next page view stores a snapshot of the banner configuration; every consent decision in the log refers to the snapshot that was live when it was made.', 'simplecmp') . '</p>';
 
         if ($saved) {
             echo '<div class="notice notice-success"><p>' . esc_html__('Settings saved.', 'simplecmp') . '</p></div>';

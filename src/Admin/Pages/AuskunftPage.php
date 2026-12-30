@@ -24,7 +24,7 @@ class AuskunftPage
         }
 
         echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('DSGVO Art. 15 — Auskunft', 'simplecmp') . '</h1>';
+        echo '<h1>' . esc_html__('Data access request (Art. 15 GDPR)', 'simplecmp') . '</h1>';
         echo '<p class="description">' . esc_html__('Admin-mediated visitor data lookup. The visitor provides their UUID from localStorage, the server pseudonymizes it with the same key as the consent log.', 'simplecmp') . '</p>';
 
         if ($error) {

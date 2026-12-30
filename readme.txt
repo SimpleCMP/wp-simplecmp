@@ -79,6 +79,16 @@ The consent banner (`assets/js/frontend/*.global.js`) is a minified build of the
 
 The plugin is licensed under the GPL, version 2 or later. The bundled engine (`assets/js/frontend/`) and the service library (`data/`, from https://github.com/SimpleCMP/services-library) are BSD-3-Clause, a GPL-compatible licence.
 
+== Screenshots ==
+
+1. The consent banner on a visitor's first visit. Embedded videos and maps stay blocked and show a placeholder with the provider's details.
+2. The settings dialog: visitors decide per purpose or per service.
+3. Each blocked embed can be unlocked on its own, once or for every visit.
+4. Detections: scripts, iframes and cookies found on the site, with their state against the service library.
+5. Services on this site, adopted from the bundled library or added by hand.
+6. The service library with more than 360 ready-made services.
+7. Settings: consent regime, cookie lifetime, privacy policy links and Universal Blocking.
+
 == Changelog ==
 
 = 0.1.0 =
