@@ -6,16 +6,20 @@ WordPress port of the [t3-simplecmp](https://github.com/SimpleCMP/t3-simplecmp) 
 
 ## Features
 
+- **Setup Assistant** — links, site scan, services, tags, design, compliance check, publish
+- **Draft / Publish** — edits are drafts; publishing stores a complete, versioned snapshot (user, time, reason); preview, diff, restore, discard
+- **Compliance Check** — the engine's `audit()` + `auditDom()` run on the real home page in an admin iframe
 - **Consent Banner** — SimpleCMP JS bundle v0.5.0 with Bootstrap 5, Tailwind, Bulma, Pico adapters
 - **366 bundled service definitions** from `simplecmp/services-library`
 - **4-State Detection Triage** — Curated / Recognised / Unknown / Dismissed
-- **Universal Blocking** — Pre-consent HTML rewriting of third-party scripts, iframes, images, and stylesheets
+- **Universal Blocking** — Pre-consent HTML rewriting of third-party scripts, iframes, images, resource hints and (opt-in) stylesheets
 - **Click-to-Enable Placeholders** — Contextual notices on blocked embeds with "Show once" / "Always show"
 - **Service Registry** — Admin-curated services with vendor data, purposes, cookies, origins
 - **Library Browser** — Browse, search, and adopt from 366 library services
 - **Theme Designer** — CSS framework adapter, brand and surface colour, banner position, tone (Sie/Du)
 - **Tracker Setup** — GA4, GTM, Matomo, Meta Pixel, Microsoft UET with Consent Mode v2
-- **DSGVO Audit** — Append-only config snapshots, consent log, Art. 15 lookup, retention CLI
+- **DSGVO Audit** — Published versions, consent log tied to the live version, Art. 15 lookup, retention CLI
+- **Editor access** — capability `manage_simplecmp`, optionally granted to the Editor role
 
 ## Requirements
 
@@ -26,8 +30,7 @@ WordPress port of the [t3-simplecmp](https://github.com/SimpleCMP/t3-simplecmp) 
 
 1. Upload the plugin folder to `/wp-content/plugins/simplecmp/` (or install the zip via *Plugins → Add New → Upload*)
 2. Activate the plugin — Composer is not required (`composer install` only adds dev tools)
-3. Go to **SimpleCMP → Settings** and enable the plugin
-4. Go to **SimpleCMP → Library** and adopt services for the banner
+3. Follow **SimpleCMP → Setup Assistant**; it ends with publishing the first version
 
 ## Configuration
 
@@ -74,7 +77,8 @@ decisions unfindable for an Art. 15 request.
 
 ```bash
 wp simplecmp generate-bridge-secret
-wp simplecmp snapshot-config --site=default
+wp simplecmp status
+wp simplecmp publish --note="Vimeo added"
 wp simplecmp audit-retention --target=all --keep-days=1095 --reason="DSGVO Art. 5 (1) (e)" --i-know-what-i-do
 wp simplecmp export-audit --site=default --format=json
 ```
@@ -83,24 +87,26 @@ wp simplecmp export-audit --site=default --format=json
 
 | Page | Purpose |
 |---|---|
+| **Overview** | Live status, unpublished changes, preview + compliance check, publish / discard |
+| **Setup Assistant** | Six-step setup for a fresh install |
 | **Detections** | 4-state triage: Curated / Recognised / Unknown / Dismissed |
 | **Services** | Full registry index (Custom / From Library / Orphaned) |
 | **Library** | Browse 366 bundled services, adopt into the registry |
-| **Theme Designer** | CSS framework, colours, position, tone |
-| **Tracker Setup** | GA4, GTM, Matomo, Meta Pixel, Microsoft UET |
-| **Audit Trail** | Append-only snapshots with line-diff |
+| **Design** | CSS framework, colours, position, tone |
+| **Analytics & Tags** | GA4, GTM, Matomo, Meta Pixel, Microsoft UET |
+| **Versions & Audit** | Publish log, snapshot view, diff, restore as draft |
 | **DSGVO Auskunft** | Art. 15 visitor data lookup |
 | **Settings** | Banner content, bridge secret, blocking config |
 
 ## How It Works
 
-1. Admin adopts services from the bundled library (or via detection triage)
+1. Admin adopts services from the bundled library (or via detection triage) — into the draft (the plugin tables)
 2. Frontend: SimpleCMP JS bundle renders consent banner with service toggles
-3. Universal Blocker rewrites third-party `<script src>`, `<iframe>`, `<img>` to `data-*` + `about:blank` before page output
+3. Universal Blocker rewrites third-party `<script src>`, `<iframe>`, `<img>` and resource-hint `<link>`s to `data-*` attributes before page output
 4. Blocked embeds show click-to-enable placeholder cards with service description
 5. On consent, the engine restores original sources
 6. CMS bridge webhook records detected cookies/origins for triage
-7. Config changes are snapshot-audited (sha256-deduplicated, append-only)
+7. Publishing stores the draft as a canonical JSON snapshot (sha256-deduplicated, append-only) plus a publish event; the frontend renders only from the live snapshot (`LiveConfig`), `?simplecmp_preview=1` from the draft; `do_action('simplecmp_published', $hash)` fires after each publish
 
 ## Test Shortcodes
 
